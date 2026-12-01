@@ -16,6 +16,7 @@ export type RailProps = {
     brandCollapsed?: ReactNode;
     brandHref?: string;
     brandLabel?: string;
+    brandAside?: ReactNode;
     footer?: ReactNode;
     children?: ReactNode;
     collapsed?: boolean;
@@ -34,6 +35,7 @@ export function Rail({
     brandCollapsed,
     brandHref,
     brandLabel,
+    brandAside,
     footer,
     children,
     collapsed: collapsedProp,
@@ -86,12 +88,16 @@ export function Rail({
                 aria-hidden={collapsed || undefined}
                 tabIndex={collapsed ? -1 : undefined}
                 className={cn(
-                    "flex min-w-0 flex-1 items-center overflow-hidden whitespace-nowrap",
+                    "flex min-w-0 items-center overflow-hidden whitespace-nowrap",
                     collapsed && "pointer-events-none",
                 )}
             >
                 <span className={railFade(collapsed)}>{brand}</span>
             </Link>
+        );
+    const aside =
+        brandAside === undefined || collapsed ? null : (
+            <span className={cn("flex-none", railFade(collapsed))}>{brandAside}</span>
         );
 
     return (
@@ -108,10 +114,20 @@ export function Rail({
             )}
 
             {togglePlacement === "edge" ? (
-                brandLink
+                aside ? (
+                    <div className="flex items-center gap-2">
+                        {brandLink}
+                        {aside}
+                    </div>
+                ) : (
+                    brandLink
+                )
             ) : (
                 <div className="flex items-center px-4 pb-3.5 pt-5">
-                    {headerBrand}
+                    <div className="flex min-w-0 flex-1 items-center gap-2">
+                        {headerBrand}
+                        {aside}
+                    </div>
                     <button
                         type="button"
                         onClick={toggle}
