@@ -185,6 +185,18 @@ function changedRange(before: string, after: string) {
     };
 }
 
+const sentenceCase = EditorState.phrases.of({
+    next: "Next",
+    previous: "Previous",
+    all: "All",
+    "match case": "Match case",
+    regexp: "Regexp",
+    "by word": "By word",
+    replace: "Replace",
+    "replace all": "Replace all",
+    close: "Close",
+});
+
 const multipleCursors: Extension = [
     EditorState.allowMultipleSelections.of(true),
     drawSelection(),
@@ -518,6 +530,7 @@ function CodeEditorView(props: CodeEditorViewProps) {
                     multipleCursors,
                     history(),
                     search({ top: true }),
+                    sentenceCase,
                     lengthLimit(() => latest.current.maxLength),
                     topLineReporter(() => latest.current.onTopLineChange),
                     setup.current.extensions,
