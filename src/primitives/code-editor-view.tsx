@@ -7,12 +7,16 @@ import {
     codeFolding,
     foldGutter,
     foldKeymap,
+    foldedRanges,
     syntaxHighlighting,
+    unfoldEffect,
 } from "@codemirror/language";
 import { type Diagnostic, forceLinting, lintGutter, lintKeymap, linter } from "@codemirror/lint";
 import { highlightSelectionMatches, search, searchKeymap } from "@codemirror/search";
 import {
     Annotation,
+    ChangeSet,
+    type ChangeSpec,
     Compartment,
     EditorState,
     type Extension,
@@ -66,15 +70,20 @@ type CodeEditorViewProps = CodeEditorProps & {
     keys?: readonly KeyBinding[];
     onRun?: (value: string) => void;
     formatter?: Formatter;
+    prose?: boolean;
+    folds?: boolean;
 };
 
 const external = Annotation.define<boolean>();
+
+const TOP_LINE_SLACK = 4;
 
 const languagePart = new Compartment();
 const readOnlyPart = new Compartment();
 const placeholderPart = new Compartment();
 const sizePart = new Compartment();
 const attributesPart = new Compartment();
+const gutterPart = new Compartment();
 
 const setExternal = StateEffect.define<readonly Diagnostic[]>();
 
@@ -110,6 +119,7 @@ type Settings = {
     minLines: number;
     maxLines: number;
     fill: boolean;
+    lineNumbers: boolean;
     attributes: Attributes;
 };
 
@@ -123,6 +133,7 @@ function configured(settings: Settings) {
               : [],
         size: sizeTheme(settings.minLines, settings.maxLines, settings.fill),
         attributes: EditorView.contentAttributes.of(settings.attributes),
+        gutter: settings.lineNumbers ? lineNumbers() : [],
     };
 }
 
@@ -190,6 +201,78 @@ const folding: Extension = [
     codeFolding({ placeholderDOM: foldedPlaceholder }),
     foldGutter({ markerDOM: chevron }),
 ];
+
+function lengthLimit(read: () => number | undefined): Extension {
+    return EditorState.transactionFilter.of((tr) => {
+        const max = read();
+        const before = tr.startState.doc.length;
+        if (max === undefined || !tr.docChanged || tr.annotation(external)) return tr;
+        if (tr.newDoc.length <= max || tr.newDoc.length <= before) return tr;
+        let room = max - before;
+        const kept: ChangeSpec[] = [];
+        tr.changes.iterChanges((from, to, _fromB, _toB, inserted) => {
+            room += to - from;
+            const text = inserted.toString().slice(0, Math.max(0, room));
+            room -= text.length;
+            kept.push({ from, to, insert: text });
+        });
+        const changes = ChangeSet.of(kept, before);
+        return {
+            changes,
+            selection: tr.startState.selection.map(changes, 1),
+            effects: tr.effects,
+            scrollIntoView: tr.scrollIntoView,
+            userEvent: tr.annotation(Transaction.userEvent),
+        };
+    });
+}
+
+function topLineOf(view: EditorView) {
+    const top = view.scrollDOM.getBoundingClientRect().top - view.documentTop;
+    const block = view.lineBlockAtHeight(Math.max(0, top) + TOP_LINE_SLACK);
+    return view.state.doc.lineAt(block.from).number;
+}
+
+function revealLine(view: EditorView, line: number) {
+    const { doc } = view.state;
+    const target = doc.line(Math.min(Math.max(line, 1), doc.lines));
+    const unfold: StateEffect<unknown>[] = [];
+    foldedRanges(view.state).between(0, doc.length, (from, to) => {
+        if (from < target.from && to >= target.from) unfold.push(unfoldEffect.of({ from, to }));
+    });
+    view.dispatch({
+        selection: { anchor: target.from },
+        effects: [...unfold, EditorView.scrollIntoView(target.from, { y: "start" })],
+    });
+    view.focus();
+}
+
+function topLineReporter(read: () => ((line: number) => void) | undefined): Extension {
+    let last = 0;
+    let frame = 0;
+    const report = (view: EditorView) => {
+        const notify = read();
+        if (!notify) return;
+        const line = topLineOf(view);
+        if (line === last) return;
+        last = line;
+        notify(line);
+    };
+    return [
+        EditorView.domEventHandlers({
+            scroll: (_event, view) => {
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(() => report(view));
+            },
+        }),
+        EditorView.updateListener.of((update) => {
+            if (update.docChanged || update.geometryChanged || update.viewportChanged) {
+                cancelAnimationFrame(frame);
+                frame = requestAnimationFrame(() => report(update.view));
+            }
+        }),
+    ];
+}
 
 function EditorFooter({
     error,
@@ -260,6 +343,9 @@ function CodeEditorView(props: CodeEditorViewProps) {
         languageKey,
         extensions = [],
         keys = [],
+        prose = false,
+        folds = true,
+        lineNumbers: numbered = !prose,
         ref,
     } = props;
     const host = useRef<HTMLDivElement>(null);
@@ -278,16 +364,19 @@ function CodeEditorView(props: CodeEditorViewProps) {
         minLines,
         maxLines,
         fill,
+        lineNumbers: numbered,
         attributes: attributes(props, labelId, invalid),
     } satisfies Settings);
     const diagnosticsKey = JSON.stringify(diagnostics ?? []);
-    const setup = useRef({ extensions, keys });
+    const setup = useRef({ extensions, keys, prose, folds, autoFocus: props.autoFocus });
     const latest = useRef({
         onValueChange,
         onRun,
+        onTopLineChange: props.onTopLineChange,
         formatter,
         starter,
         readOnly,
+        maxLength: props.maxLength,
         language,
         doc: value ?? defaultValue ?? "",
         settingsKey,
@@ -295,9 +384,11 @@ function CodeEditorView(props: CodeEditorViewProps) {
     latest.current = {
         onValueChange,
         onRun,
+        onTopLineChange: props.onTopLineChange,
         formatter,
         starter,
         readOnly,
+        maxLength: props.maxLength,
         language,
         doc: latest.current.doc,
         settingsKey,
@@ -370,6 +461,9 @@ function CodeEditorView(props: CodeEditorViewProps) {
             format: () => {
                 void format();
             },
+            scrollToLine: (line: number) => {
+                if (view.current) revealLine(view.current, line);
+            },
         }),
         [focus, format],
     );
@@ -402,6 +496,10 @@ function CodeEditorView(props: CodeEditorViewProps) {
             }),
         );
         const starterKeys = Prec.highest(starterKeymap(() => latest.current.starter));
+        const { prose: plain, folds: foldable } = setup.current;
+        const code = plain
+            ? []
+            : [lintGutter(), closeBrackets(), bracketMatching(), keymap.of(closeBracketsKeymap)];
         const created = new EditorView({
             parent: host.current,
             state: EditorState.create({
@@ -410,19 +508,18 @@ function CodeEditorView(props: CodeEditorViewProps) {
                     run,
                     formatKey,
                     starterKeys,
-                    lintGutter(),
-                    lineNumbers(),
-                    folding,
+                    code,
+                    gutterPart.of(parts.gutter),
+                    foldable ? folding : [],
                     highlightActiveLine(),
                     highlightActiveLineGutter(),
                     multipleCursors,
                     history(),
-                    closeBrackets(),
-                    bracketMatching(),
                     search({ top: true }),
+                    lengthLimit(() => latest.current.maxLength),
+                    topLineReporter(() => latest.current.onTopLineChange),
                     setup.current.extensions,
                     keymap.of([
-                        ...closeBracketsKeymap,
                         ...defaultKeymap,
                         ...historyKeymap,
                         ...searchKeymap,
@@ -452,6 +549,7 @@ function CodeEditorView(props: CodeEditorViewProps) {
             }),
         });
         view.current = created;
+        if (setup.current.autoFocus) created.focus();
         return () => {
             created.destroy();
             view.current = null;
@@ -478,6 +576,7 @@ function CodeEditorView(props: CodeEditorViewProps) {
                 placeholderPart.reconfigure(parts.placeholder),
                 sizePart.reconfigure(parts.size),
                 attributesPart.reconfigure(parts.attributes),
+                gutterPart.reconfigure(parts.gutter),
             ],
         });
     }, [settingsKey]);

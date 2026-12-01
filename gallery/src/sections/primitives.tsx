@@ -102,6 +102,7 @@ import { useState } from "react";
 import { Api, Cell, Note, Row, Spec } from "../kit";
 import { CodeBlockDemo } from "./code-block-demo";
 import { JsonEditorDemo } from "./json-editor-demo";
+import { MarkdownEditorDemo } from "./markdown-editor-demo";
 import { NumberFieldDemo } from "./number-field-demo";
 import { OptionalNumberFieldDemo, SliderDemo } from "./optional-number-field-demo";
 import { SearchListDemo } from "./search-list-demo";
@@ -405,6 +406,8 @@ export function PrimitivesSection() {
             <SqlEditorDemo />
 
             <JsonEditorDemo />
+
+            <MarkdownEditorDemo />
 
             <CodeBlockDemo />
 

@@ -196,6 +196,14 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      bracket matching, auto-closed brackets and quotes, indentation and the parse error marked where it falls; an empty
      editor is not an error. Parse the text yourself before sending it, and pass the server's complaint as
      `diagnostics` when it carries a position.
+   - **Long Markdown prose is a `MarkdownEditor`; what changed in it is a `MarkdownDiff`.** A system prompt or a
+     description too long for a `Textarea` gets the `SqlEditor` frame and props in `font-sans`, soft-wrapped, with no
+     line numbers: the marks muted, headings in weight, code in mono, sections folded by heading (gutter, or
+     Cmd/Ctrl+Alt+[ and ]), Cmd/Ctrl+F search and `maxLength` cutting a paste to fit. Put a `MarkdownContents` beside a
+     `fill` editor: `markdownOutline(text)` gives its headings, `onTopLineChange` its `topLine`, and the handle's
+     `scrollToLine(line)` jumps to a section and unfolds around it. `MarkdownDiff` reads `original` against `value`:
+     added lines on `--success-soft`, removed lines on `--destructive-soft`, an edit inside a line in place beside an
+     `--info` bar, unchanged stretches collapsed to a row that opens on click.
    - **Code is always a `CodeBlock`, never a bare `<pre>`.** Anything a person reads or copies as code - a command,
      a request, a config file, a response - is `code` plus its `language`: `bash` for curl, `.env` and CLI lines,
      `python`, `javascript`, `typescript`, `json`, `yaml`, `sql`, and `text` when it is none of them. The frame is

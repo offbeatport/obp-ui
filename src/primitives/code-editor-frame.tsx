@@ -15,6 +15,7 @@ type CodeEditorHandle = {
     insert: (text: string) => void;
     replace: (text: string, options?: { format?: boolean }) => Promise<string>;
     format: () => void;
+    scrollToLine: (line: number) => void;
 };
 
 type CodeEditorProps = {
@@ -23,6 +24,10 @@ type CodeEditorProps = {
     onValueChange?: (value: string) => void;
     diagnostics?: readonly CodeDiagnostic[];
     readOnly?: boolean;
+    maxLength?: number;
+    lineNumbers?: boolean;
+    autoFocus?: boolean;
+    onTopLineChange?: (line: number) => void;
     minLines?: number;
     maxLines?: number;
     fill?: boolean;
