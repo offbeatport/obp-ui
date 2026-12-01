@@ -136,6 +136,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
    - **Forms are `Field`s in a `FieldGroup`.** A label sits 8px over its control (`gap-label`); fields stack 32px apart
      (`gap-field`, `--field-gap`), and side by side they share a grid with `gap-field`. Panels and forms take these
      tokens, never literal `p-5` / `gap-5`, so one change re-spaces every app. Do not hand-roll label spacing.
+     A link or button that belongs to one field (Forgot password?) goes in `Field`'s `action`, on the label's row at
+     its right end, never under the control.
    - **Numbers are entered with a `NumberField`, never a bare `type="number"`** or a numeric text input. It is minus,
      input and plus in one 32px control: arrows step, Shift and Page Up/Down take `largeStep`, Home and End jump to
      `min` and `max`, a held button repeats, the wheel does nothing, typing clamps to the range. Pass `format` (Intl
