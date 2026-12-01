@@ -390,6 +390,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      animates: its fill grows in over 100ms and its tick draws over 120ms, on inner elements so the button itself
      stays instant, both with a `motion-reduce` escape. The one other moving part is the `Collapsible` chevron, which
      turns over 100ms, none under reduced motion.
+   - **A button that is working says so.** While its action runs, a button takes `loading`: it keeps its size and
+     colour, its label hides under a centred spinner (still under reduced motion), and it is disabled and
+     `aria-busy`. Never only `disabled`, and never a label swapped for "Saving…", which changes the width.
 
 ### Status language (use the matching Badge variant / token - don't improvise)
 | meaning | token / `<Badge variant>` | colour |

@@ -1,6 +1,7 @@
 import {
     IconAdjustmentsHorizontal,
     IconCheck,
+    IconDeviceFloppy,
     IconGauge,
     IconPlus,
     IconRobot,
@@ -290,6 +291,16 @@ export function PrimitivesSection() {
                     <Button disabled>disabled</Button>
                     <Button variant="outline" disabled>
                         disabled
+                    </Button>
+                    <Button loading>
+                        <IconDeviceFloppy />
+                        Save changes
+                    </Button>
+                    <Button variant="outline" loading>
+                        loading
+                    </Button>
+                    <Button variant="destructive" loading>
+                        Delete
                     </Button>
                 </Row>
             </Spec>

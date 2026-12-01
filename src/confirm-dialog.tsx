@@ -53,7 +53,7 @@ export function ConfirmDialog({
                     </DialogClose>
                     <Button
                         variant={destructive ? "destructive" : "default"}
-                        disabled={busy}
+                        loading={busy}
                         onClick={async () => {
                             setBusy(true);
                             await onConfirm();

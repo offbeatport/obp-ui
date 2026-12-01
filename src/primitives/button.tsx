@@ -1,6 +1,7 @@
 "use client";
 
 import { useRender } from "@base-ui/react/use-render";
+import { IconLoader2 } from "@tabler/icons-react";
 import { type VariantProps, cva } from "class-variance-authority";
 import type * as React from "react";
 
@@ -27,11 +28,11 @@ const buttonVariants = cva(
                 link: "text-primary underline-offset-4 hover:underline",
             },
             size: {
-                default: "h-8 px-3 has-[>svg]:px-2.5",
-                xs: "h-6 gap-1 px-2 text-xs has-[>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
-                sm: "h-7 gap-1 px-2.5 has-[>svg]:px-2",
-                lg: "h-9 px-4 has-[>svg]:px-3",
-                xl: "h-11 px-5 text-lg has-[>svg]:px-4 [&_svg:not([class*='size-'])]:size-5",
+                default: "h-8 px-3 has-[>svg,>[data-button-label]>svg]:px-2.5",
+                xs: "h-6 gap-1 px-2 text-xs has-[>svg,>[data-button-label]>svg]:px-1.5 [&_svg:not([class*='size-'])]:size-3",
+                sm: "h-7 gap-1 px-2.5 has-[>svg,>[data-button-label]>svg]:px-2",
+                lg: "h-9 px-4 has-[>svg,>[data-button-label]>svg]:px-3",
+                xl: "h-11 px-5 text-lg has-[>svg,>[data-button-label]>svg]:px-4 [&_svg:not([class*='size-'])]:size-5",
                 icon: "size-8",
                 "icon-xs": "size-6 [&_svg:not([class*='size-'])]:size-3",
                 "icon-sm": "size-7",
@@ -50,12 +51,16 @@ function Button({
     variant = "default",
     size = "default",
     asChild = false,
+    loading = false,
+    disabled,
     children,
     ...props
 }: React.ComponentProps<"button"> &
     VariantProps<typeof buttonVariants> & {
         asChild?: boolean;
+        loading?: boolean;
     }) {
+    const spinning = loading && !asChild;
     return useRender({
         defaultTagName: "button",
         render: asChildRender(asChild, children),
@@ -64,12 +69,31 @@ function Button({
             "data-slot": "button",
             "data-variant": variant,
             "data-size": size,
-            className: cn(buttonVariants({ variant, size, className })),
+            "data-loading": loading || undefined,
+            "aria-busy": loading || undefined,
+            className: cn(
+                buttonVariants({ variant, size, className }),
+                spinning && "relative disabled:opacity-100",
+            ),
             type: props.type,
+            disabled: disabled || loading,
             ...props,
-            ...(asChild ? {} : { children }),
+            ...(asChild ? {} : { children: spinning ? <Spinning>{children}</Spinning> : children }),
         },
     });
+}
+
+function Spinning({ children }: { children: React.ReactNode }) {
+    return (
+        <>
+            <span data-button-label="" className="invisible contents">
+                {children}
+            </span>
+            <span className="absolute inset-0 flex items-center justify-center">
+                <IconLoader2 className="animate-spin motion-reduce:animate-none" />
+            </span>
+        </>
+    );
 }
 
 export { Button, buttonVariants };
