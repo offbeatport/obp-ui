@@ -46,35 +46,27 @@ function RadioCard({
             )}
             {...props}
         >
-            <span className="flex min-w-0 items-start gap-3">
+            <span className="flex min-w-0 items-center gap-3">
                 {icon && (
                     <span className="flex size-8 shrink-0 items-center justify-center rounded-md border bg-card text-muted-foreground group-data-checked/card:border-primary group-data-checked/card:text-primary [&_svg]:size-4">
                         {icon}
                     </span>
                 )}
-                <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-                    <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-                        <span className="font-medium">{title}</span>
-                        {badge}
-                    </span>
-                    {description && (
-                        <span className="text-sm text-muted-foreground">{description}</span>
-                    )}
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-2 gap-y-1">
+                    <span className="font-medium">{title}</span>
+                    {badge}
                 </span>
                 <span
                     aria-hidden="true"
-                    className="flex size-4 shrink-0 items-center justify-center rounded-full border border-muted-foreground group-data-checked/card:border-primary group-data-checked/card:bg-primary group-data-checked/card:text-primary-foreground"
+                    className="flex size-4 shrink-0 items-center justify-center self-start rounded-full border border-muted-foreground group-data-checked/card:border-primary group-data-checked/card:bg-primary group-data-checked/card:text-primary-foreground"
                 >
                     <RadioPrimitive.Indicator className="flex items-center justify-center">
                         <IconCheck className="size-3" stroke={3} />
                     </RadioPrimitive.Indicator>
                 </span>
             </span>
-            {children && (
-                <span className={cn("flex min-w-0 flex-col gap-1 text-sm", icon && "pl-11")}>
-                    {children}
-                </span>
-            )}
+            {description && <span className="text-sm text-muted-foreground">{description}</span>}
+            {children && <span className="flex min-w-0 flex-col gap-1 text-sm">{children}</span>}
         </RadioPrimitive.Root>
     );
 }
