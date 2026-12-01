@@ -499,7 +499,7 @@ function DropdownMenuSubTrigger({
             data-inset={inset || undefined}
             label={textValue}
             className={cn(
-                "flex cursor-default items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-base outline-hidden select-none data-highlighted:bg-secondary data-[inset]:pl-8 data-popup-open:bg-secondary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
+                "flex cursor-default items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-base outline-hidden select-none data-highlighted:bg-secondary data-disabled:pointer-events-none data-disabled:opacity-50 data-[inset]:pl-8 data-popup-open:bg-secondary [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [&_svg:not([class*='text-'])]:text-muted-foreground",
                 className,
             )}
             render={render}
