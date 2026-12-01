@@ -390,6 +390,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      animates: its fill grows in over 100ms and its tick draws over 120ms, on inner elements so the button itself
      stays instant, both with a `motion-reduce` escape. The one other moving part is the `Collapsible` chevron, which
      turns over 100ms, none under reduced motion.
+   - **A few choices that each need a sentence are cards, not a dropdown.** `RadioCards` with `RadioCard` (icon,
+     title, badge, description, then facts as children) in a two-column grid; a disabled card stays visible and says
+     why. A dropdown whose options need descriptions grows wider than its trigger and hides the choice behind a click.
    - **A button that is working says so.** While its action runs, a button takes `loading`: it keeps its size and
      colour, its label hides under a centred spinner (still under reduced motion), and it is disabled and
      `aria-busy`. Never only `disabled`, and never a label swapped for "Saving…", which changes the width.

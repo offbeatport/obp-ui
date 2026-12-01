@@ -60,6 +60,8 @@ import {
     Popover,
     PopoverContent,
     PopoverTrigger,
+    RadioCard,
+    RadioCards,
     RadioGroup,
     RadioGroupItem,
     ScrollArea,
@@ -729,6 +731,50 @@ export function PrimitivesSection() {
                         </RadioGroup>
                     </Cell>
                 </Row>
+            </Spec>
+
+            <Spec
+                name="RadioCards"
+                note="one choice among a few that need a sentence each: icon, title, badge, description and facts; a disabled card says why."
+            >
+                <RadioCards defaultValue="adapter" className="max-w-2xl">
+                    <RadioCard
+                        value="adapter"
+                        icon={<IconSparkles />}
+                        title="Adapter"
+                        badge={<Badge variant="outline">Recommended</Badge>}
+                        description="Trains a small add-on to the base. The usual first step."
+                    >
+                        <span className="text-muted-foreground tabular-nums">
+                            Needs examples · 1× time
+                        </span>
+                    </RadioCard>
+                    <RadioCard
+                        value="full"
+                        icon={<IconRocket />}
+                        title="Every weight"
+                        description="Learns more from large datasets; needs several times the memory."
+                    >
+                        <span className="text-muted-foreground tabular-nums">
+                            Needs examples · ≈3× memory
+                        </span>
+                    </RadioCard>
+                    <RadioCard
+                        value="locked"
+                        icon={<IconShieldCheck />}
+                        title="Locked option"
+                        description="Shown, but not available here."
+                        disabled
+                    >
+                        <span className="text-warning">Needs a larger GPU</span>
+                    </RadioCard>
+                    <RadioCard
+                        value="none"
+                        icon={<IconCheck />}
+                        title="No training"
+                        description="Changes only the instructions."
+                    />
+                </RadioCards>
             </Spec>
 
             <Spec
