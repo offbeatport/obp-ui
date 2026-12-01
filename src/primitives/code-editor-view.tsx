@@ -76,8 +76,6 @@ type CodeEditorViewProps = CodeEditorProps & {
 
 const external = Annotation.define<boolean>();
 
-const TOP_LINE_SLACK = 4;
-
 const languagePart = new Compartment();
 const readOnlyPart = new Compartment();
 const placeholderPart = new Compartment();
@@ -227,9 +225,13 @@ function lengthLimit(read: () => number | undefined): Extension {
     });
 }
 
+function keepHandledEscape(event: KeyboardEvent) {
+    if (event.key === "Escape" && event.defaultPrevented) event.stopPropagation();
+}
+
 function topLineOf(view: EditorView) {
     const top = view.scrollDOM.getBoundingClientRect().top - view.documentTop;
-    const block = view.lineBlockAtHeight(Math.max(0, top) + TOP_LINE_SLACK);
+    const block = view.lineBlockAtHeight(Math.max(0, top) + view.defaultLineHeight);
     return view.state.doc.lineAt(block.from).number;
 }
 
@@ -511,7 +513,7 @@ function CodeEditorView(props: CodeEditorViewProps) {
                     code,
                     gutterPart.of(parts.gutter),
                     foldable ? folding : [],
-                    highlightActiveLine(),
+                    plain ? [] : highlightActiveLine(),
                     highlightActiveLineGutter(),
                     multipleCursors,
                     history(),
@@ -549,8 +551,10 @@ function CodeEditorView(props: CodeEditorViewProps) {
             }),
         });
         view.current = created;
+        created.dom.addEventListener("keydown", keepHandledEscape);
         if (setup.current.autoFocus) created.focus();
         return () => {
+            created.dom.removeEventListener("keydown", keepHandledEscape);
             created.destroy();
             view.current = null;
         };
