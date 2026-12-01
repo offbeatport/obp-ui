@@ -109,4 +109,5 @@ export * from "./icons";
 export * from "./provider-logos";
 export * from "./software-logos";
 export { ThemePicker, type ThemePickerProps } from "./theme-picker";
+export { ThemeSwitch } from "./theme-switch";
 export { ThemeToggle } from "./theme-toggle";

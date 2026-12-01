@@ -41,6 +41,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
 3. **Both themes work.** Dark is a real product mode (`.dark` on `<html>`; a nested `.light`
    interrupts it, which is what makes a scoped preview possible). A component that has only been
    looked at in one mode is not finished.
+   People pick the mode with the account menu's Theme row, or `<ThemeSwitch />` (System, Light, Dark) where there
+   is no menu yet, such as a sign-in page. System is the default.
 4. **Contrast floors**, measured across the eighteen palettes in `src/lib/palette.ts`, both modes.
    There are two ways to declare one, and the floors are the same for both.
    `makePalette({ light: { primary, accent, accentForeground }, dark: { primary,
