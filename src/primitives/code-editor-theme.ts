@@ -258,6 +258,7 @@ const editorTheme = EditorView.theme({
     },
     ".cm-panels.cm-panels-top": { borderBottom: "1px solid var(--border)" },
     ".cm-panels.cm-panels-bottom": { borderTop: "1px solid var(--border)" },
+    ".cm-panel.cm-kit-search": { fontFamily: "var(--font-sans)" },
     ".cm-panel.cm-search, .cm-panel.cm-panel-lint": {
         fontFamily: "var(--font-sans)",
         fontSize: "var(--type-sm)",

@@ -37,6 +37,7 @@ import {
     rectangularSelection,
 } from "@codemirror/view";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import { kitSearchPanel } from "./code-editor-search";
 
 import { Button } from "./button";
 import {
@@ -529,7 +530,7 @@ function CodeEditorView(props: CodeEditorViewProps) {
                     highlightActiveLineGutter(),
                     multipleCursors,
                     history(),
-                    search({ top: true }),
+                    search({ top: true, createPanel: kitSearchPanel }),
                     sentenceCase,
                     lengthLimit(() => latest.current.maxLength),
                     topLineReporter(() => latest.current.onTopLineChange),
