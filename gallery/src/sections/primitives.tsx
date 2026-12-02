@@ -12,6 +12,7 @@ import {
 } from "@tabler/icons-react";
 import {
     Badge,
+    Busy,
     Button,
     Card,
     CardAction,
@@ -76,6 +77,7 @@ import {
     SelectTrigger,
     SelectValue,
     Separator,
+    Skeleton,
     StatusDot,
     type StatusDotTone,
     Switch,
@@ -361,6 +363,27 @@ export function PrimitivesSection() {
                         sm
                     </span>
                 </Row>
+            </Spec>
+
+            <Spec
+                name="Skeleton"
+                note="Data on its way: bars shaped like it, shown after 300 ms, inside a Busy region that names what loads."
+            >
+                <Busy label="Loading invoices" className="flex max-w-md flex-col gap-3">
+                    {["w-3/5", "w-4/5", "w-2/5"].map((width) => (
+                        <div key={width} className="flex items-center gap-3">
+                            <Skeleton className="size-8 shrink-0" />
+                            <div className="flex flex-1 flex-col">
+                                <div className="flex h-lh items-center">
+                                    <Skeleton className={`h-[0.75em] ${width}`} />
+                                </div>
+                                <div className="flex h-lh items-center text-sm">
+                                    <Skeleton className="h-[0.75em] w-1/3" />
+                                </div>
+                            </div>
+                        </div>
+                    ))}
+                </Busy>
             </Spec>
 
             <Spec name="Card" note="Header · Title · Description · Action · Content · Footer.">

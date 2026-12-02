@@ -85,6 +85,7 @@ export type DataGridProps<T> = {
     loading?: boolean;
     loadingRows?: number | "fill";
     loadingLines?: number;
+    loadingLabel?: string;
     selectedIds?: string[];
     onSelectedIdsChange?: (ids: string[]) => void;
     rowActions?: (row: T) => ReactNode;
@@ -556,6 +557,14 @@ function WindowRows<T>(props: RowsProps<T>) {
 
 const PLACEHOLDER_LINES = ["first", "second", "third", "fourth"];
 
+function PlaceholderLine({ width, small = false }: { width: string; small?: boolean }) {
+    return (
+        <div className={cn("flex h-lh items-center", small && "text-sm")} style={{ width }}>
+            <Skeleton className="h-[0.75em] w-full" />
+        </div>
+    );
+}
+
 function placeholderCell(
     column: { id: string },
     index: number,
@@ -567,22 +576,15 @@ function placeholderCell(
         return <Skeleton className="size-4 rounded-sm" />;
     }
     if (!lead || lines < 2) {
-        return (
-            <Skeleton
-                className="h-4"
-                style={{ width: `${lead ? 70 : 40 + ((row * 7 + index * 13) % 40)}%` }}
-            />
-        );
+        return <PlaceholderLine width={`${lead ? 70 : 40 + ((row * 7 + index * 13) % 40)}%`} />;
     }
     return (
-        <div className="flex min-w-48 flex-col gap-1.5">
+        <div className="flex min-w-48 flex-col">
             {PLACEHOLDER_LINES.slice(0, lines).map((line, position) => (
-                <Skeleton
+                <PlaceholderLine
                     key={line}
-                    className={position === 0 ? "h-4" : "h-3"}
-                    style={{
-                        width: `${position === 0 ? 45 : 85 - ((row * 11 + position * 17) % 30)}%`,
-                    }}
+                    small={position > 0}
+                    width={`${position === 0 ? 45 : 85 - ((row * 11 + position * 17) % 30)}%`}
                 />
             ))}
         </div>
@@ -594,16 +596,22 @@ function placeholderCount(rows: number | "fill", lines: number): number {
         return rows;
     }
     const height = typeof window === "undefined" ? 1000 : window.innerHeight;
-    const rowHeight = 25 + 16 + Math.max(0, lines - 1) * 18;
+    const rowHeight = 17 + 21 + Math.max(0, lines - 1) * 18;
     return Math.min(PLACEHOLDER_ROWS.length, Math.ceil(height / rowHeight));
 }
 
-function placeholderRows(columns: { id: string }[], count: number, prefix = "", lines = 1) {
+function placeholderRows(
+    columns: { id: string }[],
+    count: number,
+    density: Density,
+    prefix = "",
+    lines = 1,
+) {
     const lead = columns.findIndex((column) => column.id !== SELECT);
     return PLACEHOLDER_ROWS.slice(0, count).map((key, row) => (
         <TableRow key={`${prefix}${key}`} className="hover:bg-transparent">
             {columns.map((column, index) => (
-                <TableCell key={column.id} className="py-3 align-top">
+                <TableCell key={column.id} className={density === "compact" ? "py-1" : "py-2"}>
                     {placeholderCell(column, index, row, index === lead, lines)}
                 </TableCell>
             ))}
@@ -755,6 +763,7 @@ export function DataGrid<T>({
     loading = false,
     loadingRows = 8,
     loadingLines = 1,
+    loadingLabel = "Loading",
     selectedIds,
     onSelectedIdsChange,
     rowActions,
@@ -964,6 +973,7 @@ export function DataGrid<T>({
         content = placeholderRows(
             leaves,
             placeholderCount(loadingRows, loadingLines),
+            density,
             "",
             loadingLines,
         );
@@ -997,6 +1007,7 @@ export function DataGrid<T>({
             )}
             style={maxHeight ? { maxHeight } : undefined}
         >
+            {loading && <output className="sr-only">{loadingLabel}</output>}
             <table
                 ref={tableRef}
                 aria-busy={loading || undefined}
@@ -1111,7 +1122,7 @@ export function DataGrid<T>({
                     {infinite &&
                         loadingMore &&
                         !loading &&
-                        placeholderRows(leaves, LOADING_MORE_ROWS, "more-", loadingLines)}
+                        placeholderRows(leaves, LOADING_MORE_ROWS, density, "more-", loadingLines)}
                 </tbody>
             </table>
             {onLoadMore && !loading && sorted.length > 0 && (

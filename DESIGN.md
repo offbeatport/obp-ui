@@ -284,7 +284,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      visible right edge, shown at once with no fade on hover, keyboard focus and always on touch; set `--data-grid-surface` to
      `var(--card)` when the grid sits on a card), `DataGridDetail` for a second
      line that compact density hides, `loading` while its data is on the way (placeholder rows under
-     the real header, as tall as real rows through `loadingLines`, not a spinner or a "Loading…" line), `maxHeight` when it shares the page
+     the real header, as tall as real rows through `loadingLines`, named for screen readers by `loadingLabel`
+     such as "Loading invoices", not a spinner or a "Loading…" line), `maxHeight` when it shares the page
      with other content. A list that can outgrow one response pages on the server: pass `onLoadMore`, `hasMore`,
      `loadingMore` and `total`, and the grid fetches the next page as the end nears, with placeholder rows while it
      loads and a sticky footer holding "Showing N of M" and a Load more button for keyboard and screen readers; rows
@@ -324,6 +325,15 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      the server's sentence when it is one, and there is one next action (Try again, Retry, a link). `destructive`
      tone is for real failures; not found and no access are `neutral`. Status, path and request id go in
      `details` - a collapsed Details disclosure with a copy button - never in the headline.
+   - **Data on its way is a skeleton shaped like it.** While a page, section or list waits for its data it shows
+     `Skeleton` bars where the content will be: rows with the real columns, a label and a value per fact, a chart's
+     frame, a card's title and lines. A text bar sits in a box one line tall at the text's own size (`flex h-lh
+     items-center`, the bar `h-[0.75em]`), so the placeholder is as tall as what replaces it and nothing moves when
+     the data arrives. A bar stays invisible for 300 ms, then fades in over 150 ms and pulses: a fast load shows
+     nothing and then the content, never a flash. Under reduced motion it appears after the same 300 ms and stays
+     still. Wrap the shapes in `Busy` with a `label` naming what loads ("Loading invoices"): it is `aria-busy` and
+     the label is read out. Never a "Loading…" line, a spinner on its own or an empty panel; a button that is
+     working takes `loading` instead.
    - **Picking one item from a long list is a `SearchList`.** A search field over the list it filters, in a dialog or
      inline: the first match is highlighted, arrows move, Enter or a click picks, Escape clears. Leave already-picked
      items out of `items` rather than disabling them.
