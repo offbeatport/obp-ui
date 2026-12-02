@@ -30,7 +30,7 @@ export type ColumnResizerProps = {
 export type ColumnHandle = Omit<ColumnResizerProps, "className" | "title">;
 
 export type ColumnSizing = {
-    tableRef: (node: HTMLTableElement | null) => void;
+    tableRef: (node: HTMLElement | null) => void;
     tableStyle: CSSProperties;
     colStyle: (id: string) => CSSProperties | undefined;
     width: (id: string) => number | undefined;
@@ -107,7 +107,7 @@ function naturalWidth(cell: HTMLElement, host: HTMLElement): number {
     return Math.ceil(content + frame) + 1;
 }
 
-function measure(table: HTMLTableElement, id: string): number | null {
+function measure(table: HTMLElement, id: string): number | null {
     const cells = [
         ...table.querySelectorAll<HTMLElement>(`[data-column="${CSS.escape(id)}"]`),
     ].slice(0, MEASURED_CELLS);
@@ -177,7 +177,7 @@ export function ColumnResizer({
                 }
             }}
             className={cn(
-                "absolute top-0 right-0 z-10 h-full w-2 cursor-col-resize touch-none select-none outline-none after:absolute after:inset-y-1 after:right-0 after:w-px after:bg-input after:opacity-0 hover:after:w-0.5 hover:after:bg-primary focus-visible:after:w-0.5 focus-visible:after:bg-primary focus-visible:after:opacity-100 active:after:opacity-100 [tr:hover_&]:after:opacity-100",
+                "absolute top-0 right-0 z-10 h-full w-2 cursor-col-resize touch-none select-none outline-none after:absolute after:inset-y-1 after:right-0 after:w-px after:bg-input after:opacity-0 hover:after:w-0.5 hover:after:bg-primary focus-visible:after:w-0.5 focus-visible:after:bg-primary focus-visible:after:opacity-100 active:after:opacity-100 [tr:hover_&]:after:opacity-100 [[data-resize-row]:hover_&]:after:opacity-100",
                 className,
             )}
         />
@@ -195,7 +195,7 @@ export function useColumnSizing({
 }): ColumnSizing {
     const [stored, setStored] = useState<Widths>(() => readWidths(storageKey));
     const [fitted, setFitted] = useState<Widths>({});
-    const [table, setTable] = useState<HTMLTableElement | null>(null);
+    const [table, setTable] = useState<HTMLElement | null>(null);
     const latest = useRef(columns);
     latest.current = columns;
     useEffect(() => writeWidths(storageKey, stored), [storageKey, stored]);
