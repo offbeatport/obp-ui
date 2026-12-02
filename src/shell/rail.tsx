@@ -17,6 +17,7 @@ export type RailProps = {
     brandHref?: string;
     brandLabel?: string;
     brandAside?: ReactNode;
+    brandAsideAt?: "brand" | "end";
     footer?: ReactNode;
     children?: ReactNode;
     collapsed?: boolean;
@@ -36,6 +37,7 @@ export function Rail({
     brandHref,
     brandLabel,
     brandAside,
+    brandAsideAt = "brand",
     footer,
     children,
     collapsed: collapsedProp,
@@ -97,7 +99,15 @@ export function Rail({
         );
     const aside =
         brandAside === undefined || collapsed ? null : (
-            <span className={cn("flex-none", railFade(collapsed))}>{brandAside}</span>
+            <span
+                className={cn(
+                    "flex-none",
+                    brandAsideAt === "end" && "ml-auto mr-1",
+                    railFade(collapsed),
+                )}
+            >
+                {brandAside}
+            </span>
         );
 
     return (
