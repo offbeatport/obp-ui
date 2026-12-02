@@ -331,9 +331,11 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      items-center`, the bar `h-[0.75em]`), so the placeholder is as tall as what replaces it and nothing moves when
      the data arrives. A bar stays invisible for 300 ms, then fades in over 150 ms and pulses: a fast load shows
      nothing and then the content, never a flash. Under reduced motion it appears after the same 300 ms and stays
-     still. Wrap the shapes in `Busy` with a `label` naming what loads ("Loading invoices"): it is `aria-busy` and
-     the label is read out. Never a "Loading…" line, a spinner on its own or an empty panel; a button that is
-     working takes `loading` instead.
+     still. Wrap the shapes in `Busy` with a `label` naming what loads ("Loading invoices"): it is `aria-busy`, the
+     label is read out, and it fades in on the same 300 ms delay, so a placeholder card's border or a heading bar
+     inside it never flashes either. A `Busy` with no label only delays and marks a region that sits inside a
+     labelled one. Never a "Loading…" line, a spinner on its own or an empty panel; a button that is working takes
+     `loading` instead.
    - **Picking one item from a long list is a `SearchList`.** A search field over the list it filters, in a dialog or
      inline: the first match is highlighted, arrows move, Enter or a click picks, Escape clears. Leave already-picked
      items out of `items` rather than disabling them.
