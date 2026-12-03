@@ -339,6 +339,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
    - **Picking one item from a long list is a `SearchList`.** A search field over the list it filters, in a dialog or
      inline: the first match is highlighted, arrows move, Enter or a click picks, Escape clears. Leave already-picked
      items out of `items` rather than disabling them.
+   - **A select whose list can grow is a `PickSelect`.** Up to 50 choices it is a plain `Select` (groups, separators,
+     a muted `meta` on the right, an optional large trigger with icon and description); past 50 (`searchPast`) the
+     same trigger opens a `SearchList` in a popover, so a long list never needs scrolling to find one item.
    - **Picking one item that can come from a few places is a `TabbedSearchList`.** One search field over tabs
      (suggested, all, yours, add new): it filters every tab at once, each tab shows its match count, and a tab with
      no matches offers the tabs that have some. Groups label sections inside a tab, `actions` sit at the right end of
