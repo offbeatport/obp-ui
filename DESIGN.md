@@ -396,7 +396,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      `rounded-full` span, so one change restyles every product.
    - **One hover, one selected.** Hover and keyboard highlight fill with `--secondary` everywhere:
      controls, options, menu items, nav items. `--accent` marks what is selected: the current nav
-     item, the chosen option. Rails sit on the page colour behind a 1px border.
+     item, the chosen option. Rails sit on the page colour behind a 1px border. Text on `--accent` takes
+     `--accent-foreground`: a selected `TableRow` (and every `DataGrid` row) turns its `text-primary` links to
+     it, because `--primary` on `--accent` is 3.4-3.9:1 (Cobalt and Instrument light, 2.8:1 Cobalt dark).
    - **Motion is feedback, not show.** Overlays fade in ≤150ms; no zoom-in, no bounce, no sliding
      pill, no hover lift, no `transition-all`. Buttons and links change state instantly
      (`base.css` zeroes their transitions). The checkbox is the one control that
