@@ -24,7 +24,7 @@ export function SectionLabel({
             aria-hidden={collapsed || undefined}
             className={cn(
                 "truncate px-2 pt-4 pb-1.5 text-sm font-medium text-muted-foreground",
-                tone === "subtle" && "text-muted-foreground/60",
+                tone === "subtle" && "text-faint",
                 railFade(collapsed),
                 className,
             )}
