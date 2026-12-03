@@ -224,7 +224,7 @@ export const THEME_PALETTES: [ThemePalette, ...ThemePalette[]] = [
             secondary: "#eceded",
             foreground: "#202121",
             mutedForeground: "#535454",
-            faint: "#6b6c6d",
+            faint: "#676869",
             border: "#d3d4d5",
             borderSoft: "#e4e5e5",
             input: "#8a8c8d",
