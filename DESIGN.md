@@ -339,6 +339,10 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
    - **Picking one item from a long list is a `SearchList`.** A search field over the list it filters, in a dialog or
      inline: the first match is highlighted, arrows move, Enter or a click picks, Escape clears. Leave already-picked
      items out of `items` rather than disabling them.
+   - **A tooltip that may have nothing to say is a `Tip`.** It renders its child alone when `tip` is empty, so callers
+     never branch on it. **A page's parents are `Breadcrumbs`** (`Crumb[]`, the current page left out unless it links).
+     **A filtered list that shows nothing is `NoMatches`** with its reason and a Clear filters button; `ClearFilters`
+     is the same button beside the filters, shown only while a filter is set. `useDebounced(value, ms)` settles typing.
    - **A select whose list can grow is a `PickSelect`.** Up to 50 choices it is a plain `Select` (groups, separators,
      a muted `meta` on the right, an optional large trigger with icon and description); past 50 (`searchPast`) the
      same trigger opens a `SearchList` in a popover, so a long list never needs scrolling to find one item.

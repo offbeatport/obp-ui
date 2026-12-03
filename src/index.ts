@@ -1,4 +1,5 @@
 export { cn } from "./lib/cn";
+export { useDebounced } from "./lib/use-debounced";
 export { ClientOnly } from "./lib/client-only";
 export { createDomClassPref, type DomClassPref } from "./lib/dom-class-pref";
 export { consoleTabPref, type PrePaintClassPref, prePaintScript } from "./lib/prepaint";
@@ -87,6 +88,7 @@ export {
 
 export * from "./primitives";
 
+export { Breadcrumbs, type Crumb } from "./nav/breadcrumbs";
 export { Link } from "./nav/link";
 export { PageContents, type PageContentsItem } from "./nav/page-contents";
 export { SegmentedTabs, type SegTab } from "./nav/segmented-tabs";
