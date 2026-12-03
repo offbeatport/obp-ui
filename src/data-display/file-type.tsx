@@ -7,6 +7,9 @@ import {
     IconFileSpreadsheet,
     IconFileStack,
     IconFileText,
+    IconFileTypeDocx,
+    IconFileTypeHtml,
+    IconFileTypePdf,
     IconSnowflake,
     IconTriangle,
 } from "@tabler/icons-react";
@@ -24,6 +27,9 @@ export type FileType =
     | "delta"
     | "sql"
     | "text"
+    | "pdf"
+    | "docx"
+    | "html"
     | "file";
 
 type FileTypeInfo = { label: string; icon: IconComponent; tone: string };
@@ -39,6 +45,9 @@ export const FILE_TYPES: Record<FileType, FileTypeInfo> = {
     delta: { label: "Delta Lake", icon: IconTriangle, tone: "text-file-delta" },
     sql: { label: "SQL", icon: IconFileCode, tone: "text-file-sql" },
     text: { label: "Text", icon: IconFileText, tone: "text-file-text" },
+    pdf: { label: "PDF", icon: IconFileTypePdf, tone: "text-file-pdf" },
+    docx: { label: "Word", icon: IconFileTypeDocx, tone: "text-file-docx" },
+    html: { label: "HTML", icon: IconFileTypeHtml, tone: "text-file-html" },
     file: { label: "File", icon: IconFile, tone: "text-muted-foreground" },
 };
 
@@ -58,6 +67,11 @@ const EXTENSIONS: Record<string, FileType> = {
     txt: "text",
     md: "text",
     log: "text",
+    pdf: "pdf",
+    docx: "docx",
+    doc: "docx",
+    html: "html",
+    htm: "html",
 };
 
 const EXTENSION = /\.([a-z][a-z0-9]{0,9})$/i;
