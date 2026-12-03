@@ -230,7 +230,7 @@ export const THEME_PALETTES: [ThemePalette, ...ThemePalette[]] = [
             input: "#8a8c8d",
             primary: "#026ecd",
             primaryForeground: "#ffffff",
-            accent: "#b8d7f2",
+            accent: "#cce3f6",
             accentForeground: "#015aa7",
             shadowTint: "38, 39, 39",
         },
