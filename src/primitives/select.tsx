@@ -123,7 +123,7 @@ const selectTriggerVariants = cva(
         "bg-input-background text-base whitespace-nowrap outline-none",
         "hover:bg-secondary",
         "focus-visible:border-ring focus-visible:ring-1 focus-visible:ring-ring",
-        "data-[placeholder]:text-muted-foreground",
+        "data-[placeholder]:text-faint",
         "disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:bg-transparent",
         "aria-invalid:border-destructive aria-invalid:ring-destructive",
         "*:data-[slot=select-value]:flex *:data-[slot=select-value]:min-w-0 *:data-[slot=select-value]:items-center *:data-[slot=select-value]:gap-2 *:data-[slot=select-value]:overflow-hidden *:data-[slot=select-value]:text-ellipsis *:data-[slot=select-value]:whitespace-nowrap",

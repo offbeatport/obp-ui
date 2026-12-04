@@ -183,7 +183,7 @@ export function ChatModelPicker({
                                 ref={focusOnMount}
                                 aria-label={searchPlaceholder}
                                 placeholder={searchPlaceholder}
-                                className="h-9 w-full bg-transparent pr-3 pl-9 text-base outline-none placeholder:text-muted-foreground"
+                                className="h-9 w-full bg-transparent pr-3 pl-9 text-base outline-none placeholder:text-faint"
                             />
                         </div>
                         <Combobox.Empty className="px-3 py-3 text-sm text-muted-foreground empty:hidden">

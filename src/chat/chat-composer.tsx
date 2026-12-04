@@ -24,7 +24,7 @@ const DOCK_SHELL = "px-5 pb-10 pt-2";
 const DOCK_FIELD =
     "relative rounded-lg border bg-card focus-within:border-ring focus-within:ring-1 focus-within:ring-ring";
 const DOCK_TEXTAREA =
-    "block max-h-48 min-h-14 w-full resize-none rounded-xl bg-transparent px-5 py-4 pr-14 leading-snug tracking-tight outline-none placeholder:text-muted-foreground/45 disabled:cursor-not-allowed disabled:opacity-60";
+    "block max-h-48 min-h-14 w-full resize-none rounded-xl bg-transparent px-5 py-4 pr-14 leading-snug tracking-tight outline-none placeholder:text-faint/45 disabled:cursor-not-allowed disabled:opacity-60";
 const DOCK_BUTTON =
     "grid size-9 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground transition active:scale-95 disabled:opacity-40";
 const DOCK_BUTTON_CORNER = "absolute right-3 bottom-2";
