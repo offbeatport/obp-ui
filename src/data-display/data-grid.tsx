@@ -43,12 +43,14 @@ import {
 import { InfoTip } from "../primitives/info-tip";
 import { Skeleton } from "../primitives/skeleton";
 import { TableCell, TableHead, TableRow } from "../primitives/table";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
 import { ColumnResizer } from "./column-sizing";
 import { SortButton, sortAria } from "./sort-button";
 
 declare module "@tanstack/react-table" {
     interface ColumnMeta<TData, TValue> {
         info?: ReactNode;
+        description?: ReactNode;
     }
 }
 
@@ -353,6 +355,20 @@ function Resizer({
             onStep={onStep}
             onDoubleClick={onReset}
         />
+    );
+}
+
+function HeaderTip({ description, children }: { description: ReactNode; children: ReactNode }) {
+    if (!description) {
+        return children;
+    }
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{children}</TooltipTrigger>
+            <TooltipContent side="bottom" className="max-w-xs whitespace-normal font-normal">
+                {description}
+            </TooltipContent>
+        </Tooltip>
     );
 }
 
@@ -1056,16 +1072,25 @@ export function DataGrid<T>({
                                             columnPicker && last && "pr-9",
                                         )}
                                     >
-                                        {column.getCanSort() ? (
-                                            <SortButton
-                                                direction={column.getIsSorted()}
-                                                onClick={column.getToggleSortingHandler()}
-                                            >
-                                                {title}
-                                            </SortButton>
-                                        ) : (
-                                            title
-                                        )}
+                                        <HeaderTip description={column.columnDef.meta?.description}>
+                                            {column.getCanSort() ? (
+                                                <SortButton
+                                                    direction={column.getIsSorted()}
+                                                    onClick={column.getToggleSortingHandler()}
+                                                >
+                                                    {title}
+                                                </SortButton>
+                                            ) : column.columnDef.meta?.description ? (
+                                                <button
+                                                    type="button"
+                                                    className="cursor-default rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
+                                                >
+                                                    {title}
+                                                </button>
+                                            ) : (
+                                                title
+                                            )}
+                                        </HeaderTip>
                                         {column.columnDef.meta?.info && (
                                             <InfoTip
                                                 label={`About ${headerLabel(column)}`}

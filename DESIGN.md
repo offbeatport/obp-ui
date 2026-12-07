@@ -283,7 +283,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      list has more columns than most people need, `rowActions` for one or two buttons per row (pinned to the
      visible right edge, shown at once with no fade on hover, keyboard focus and always on touch; set `--data-grid-surface` to
      `var(--card)` when the grid sits on a card), `DataGridDetail` for a second
-     line that compact density hides, `loading` while its data is on the way (placeholder rows under
+     line that compact density hides, `meta.description` on a column to define its header in a `Tooltip` shown on
+     hovering or focusing the header (keep `meta.info` for a longer note behind an icon), `loading` while its data is on the way (placeholder rows under
      the real header, as tall as real rows through `loadingLines`, named for screen readers by `loadingLabel`
      such as "Loading invoices", not a spinner or a "Loading…" line), `maxHeight` when it shares the page
      with other content. A list that can outgrow one response pages on the server: pass `onLoadMore`, `hasMore`,
