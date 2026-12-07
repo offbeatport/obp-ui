@@ -105,6 +105,7 @@ import {
 import { useToast } from "obp-ui";
 import { useState } from "react";
 import { Api, Cell, Note, Row, Spec } from "../kit";
+import { ChipInputDemo } from "./chip-input-demo";
 import { CodeBlockDemo } from "./code-block-demo";
 import { JsonEditorDemo } from "./json-editor-demo";
 import { MarkdownEditorDemo } from "./markdown-editor-demo";
@@ -448,6 +449,8 @@ export function PrimitivesSection() {
             <CodeBlockDemo />
 
             <NumberFieldDemo />
+
+            <ChipInputDemo />
 
             <SliderDemo />
 

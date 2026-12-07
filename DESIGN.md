@@ -147,6 +147,14 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      a unit in the label. Its hidden input carries `min`, `max` and `step`, so a form that accepts typed values
      between steps takes `noValidate`. The minus and plus are named "Decrease" and "Increase" and skipped by Tab,
      so they carry no tooltip.
+   - **A list of short values is a `ChipInput`, never a comma-separated text field.** Labels, tags, access labels: each
+     value is a 24px chip (`--secondary` fill, 1px border, 2px corners, `text-base`) with an × named "Remove <value>", in
+     one field with the input's edge, fill and focus ring that wraps as it fills. Enter or a comma adds what was typed, a
+     paste splits on commas and new lines, a value already there is not added twice, and what is still typed is added on
+     blur. Backspace in the empty input removes the last chip; Arrow left from the start of the input moves onto the
+     chips, where arrows move, Backspace or Delete removes one and Escape returns. The ×s are skipped by Tab, so a long
+     list is one tab stop. `invalid` draws the edge in `--destructive`; an app that stores the list as text joins
+     `value` and reads it back with `splitChips`. Give a list that can run long a `max-h-*`: the field then scrolls.
    - **An optional setting is an `OptionalNumberField`.** A number a request may leave out (temperature, top P, max
      tokens) is `null` until a person sets it, and `null` means "not sent, the engine's default applies"; never stand in
      a 0 or a guessed default for it, and never add a checkbox to switch it on. The row is the label (with an `InfoTip`
