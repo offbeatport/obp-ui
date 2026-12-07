@@ -441,12 +441,12 @@ Each has a `-soft` fill token for callouts and selected rows. Badges are outline
 |---|---|---|
 | done / settled | none | solid core (r 3.2) inside a soft track ring (r 4.5, 2.5px, the tone at 22%) |
 | in progress, no number | `active` | the done dot plus a ping: a ring that grows 1→2.6x and fades .55→0 every 2s |
-| in progress, known share | `progress` (0-100) | no core: an arc in the tone from 12 o'clock, round caps, over the track |
+| in progress, known share | `progress` (0-100) | no core: an arc in the tone from 12 o'clock, round caps, over the track; with `active` too, a small centre dot pulses while the work runs |
 | queued | `waiting` | a dashed ring (2 / 2.1) in the full tone, no core |
 | off / not deployed | `tone="muted"` | a hollow 1.5px ring in `--faint`, no core, no track |
 
-The ping runs only under `prefers-reduced-motion: no-preference`; reduced motion shows the still dot. The arc
-never animates. No glow, no shadow, no gradient: the track is a `color-mix()` of the tone, not a blur. The dot
+The ping and the pulse run only under `prefers-reduced-motion: no-preference`; reduced motion shows the still dot.
+The arc itself never animates. No glow, no shadow, no gradient: the track is a `color-mix()` of the tone, not a blur. The dot
 is decorative (`aria-hidden`) because the words beside it say the status; pass `label` only when it stands
 alone, and with `progress` its spoken label gains the percent. Keep the words in `text-foreground`; the hue
 carries the status. Never pair it with a `Badge` for the same status. The core, arc and dashed ring clear WCAG 1.4.11's 3:1

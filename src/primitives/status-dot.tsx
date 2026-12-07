@@ -76,6 +76,14 @@ function Mark({
                         "origin-center -rotate-90 [stroke-linecap:round] [stroke-width:2.5]",
                     )}
                 />
+                {active && (
+                    <circle
+                        cx="6"
+                        cy="6"
+                        r="1.6"
+                        className="fill-[var(--tone)] motion-safe:animate-pulse"
+                    />
+                )}
             </>
         );
     }
