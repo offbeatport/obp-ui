@@ -1,7 +1,7 @@
 "use client";
 
 import { Combobox } from "@base-ui/react/combobox";
-import { IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-react";
+import { IconArrowUpRight, IconCheck, IconChevronDown, IconSearch } from "@tabler/icons-react";
 import { type KeyboardEvent, type ReactNode, useMemo, useState } from "react";
 import { cn } from "../lib/cn";
 import { type ProviderId, ProviderLogo } from "../provider-logos";
@@ -15,6 +15,7 @@ export type ChatModel = {
     detail?: ReactNode;
     keywords?: string;
     disabled?: boolean;
+    href?: string;
 };
 
 type ChatModelGroup = { key: string; label?: string; items: ChatModel[] };
@@ -33,6 +34,8 @@ export type ChatModelPickerProps = {
     side?: "top" | "bottom";
     className?: string;
     popupClassName?: string;
+    linkLabel?: string;
+    onLink?: (model: ChatModel) => void;
 };
 
 const TRIGGER =
@@ -42,7 +45,7 @@ const POPUP =
     "flex max-h-[min(24rem,var(--available-height))] w-[min(22rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-lg border border-border bg-popover text-popover-foreground shadow-e2 transition-opacity duration-100 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none";
 
 const ITEM =
-    "grid cursor-pointer grid-cols-[1rem_minmax(0,1fr)_1rem] items-center gap-x-2 px-3 py-1.5 text-base outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-secondary";
+    "grid cursor-pointer grid-cols-[1rem_minmax(0,1fr)_1.5rem_1rem] items-center gap-x-2 px-3 py-1.5 text-base outline-none select-none data-disabled:cursor-not-allowed data-disabled:opacity-50 data-highlighted:bg-secondary";
 
 function groupModels(models: readonly ChatModel[]): ChatModelGroup[] {
     const groups = new Map<string, ChatModelGroup>();
@@ -102,6 +105,8 @@ export function ChatModelPicker({
     side = "top",
     className,
     popupClassName,
+    linkLabel = "Open page",
+    onLink,
 }: ChatModelPickerProps) {
     const groups = useMemo(() => groupModels(models), [models]);
     const selected = models.find((model) => model.id === value) ?? null;
@@ -218,6 +223,31 @@ export function ChatModelPicker({
                                                         </span>
                                                     )}
                                                 </span>
+                                                {model.href ? (
+                                                    <a
+                                                        href={model.href}
+                                                        aria-label={`${linkLabel}: ${model.name}`}
+                                                        onPointerDown={(event) =>
+                                                            event.stopPropagation()
+                                                        }
+                                                        onClick={(event) => {
+                                                            event.stopPropagation();
+                                                            if (onLink) {
+                                                                event.preventDefault();
+                                                                setOpen(false);
+                                                                onLink(model);
+                                                            }
+                                                        }}
+                                                        className="flex size-6 items-center justify-center rounded-sm text-muted-foreground hover:bg-background hover:text-foreground"
+                                                    >
+                                                        <IconArrowUpRight
+                                                            aria-hidden="true"
+                                                            className="size-4"
+                                                        />
+                                                    </a>
+                                                ) : (
+                                                    <span aria-hidden="true" />
+                                                )}
                                                 <Combobox.ItemIndicator className="flex size-4 items-center justify-center">
                                                     <IconCheck className="size-4" strokeWidth={3} />
                                                 </Combobox.ItemIndicator>
