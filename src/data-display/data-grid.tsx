@@ -43,8 +43,8 @@ import {
 import { InfoTip } from "../primitives/info-tip";
 import { Skeleton } from "../primitives/skeleton";
 import { TableCell, TableHead, TableRow } from "../primitives/table";
-import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
 import { ColumnResizer } from "./column-sizing";
+import { HeaderTip } from "./header-tip";
 import { SortButton, sortAria } from "./sort-button";
 
 declare module "@tanstack/react-table" {
@@ -355,20 +355,6 @@ function Resizer({
             onStep={onStep}
             onDoubleClick={onReset}
         />
-    );
-}
-
-function HeaderTip({ description, children }: { description: ReactNode; children: ReactNode }) {
-    if (!description) {
-        return children;
-    }
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>{children}</TooltipTrigger>
-            <TooltipContent side="bottom" className="max-w-xs whitespace-normal font-normal">
-                {description}
-            </TooltipContent>
-        </Tooltip>
     );
 }
 
@@ -1080,13 +1066,6 @@ export function DataGrid<T>({
                                                 >
                                                     {title}
                                                 </SortButton>
-                                            ) : column.columnDef.meta?.description ? (
-                                                <button
-                                                    type="button"
-                                                    className="cursor-default rounded-sm font-medium focus-visible:outline-2 focus-visible:outline-ring"
-                                                >
-                                                    {title}
-                                                </button>
                                             ) : (
                                                 title
                                             )}

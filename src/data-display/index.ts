@@ -21,6 +21,7 @@ export {
     useColumnSizing,
 } from "./column-sizing";
 export { DataGrid, DataGridDetail, type DataGridProps, type Density } from "./data-grid";
+export { HeaderTip } from "./header-tip";
 export {
     SortButton,
     type SortButtonProps,
