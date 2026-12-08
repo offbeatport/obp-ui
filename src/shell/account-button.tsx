@@ -18,6 +18,29 @@ const TONES = {
     muted: "border border-border bg-secondary text-muted-foreground",
 };
 
+export function AccountAvatar({
+    initial,
+    tone = "primary",
+    className,
+}: {
+    initial?: ReactNode;
+    tone?: "primary" | "muted";
+    className?: string;
+}) {
+    return (
+        <span
+            aria-hidden="true"
+            className={cn(
+                "grid size-8 flex-none place-items-center rounded-[9px] text-sm font-bold",
+                TONES[tone],
+                className,
+            )}
+        >
+            {initial}
+        </span>
+    );
+}
+
 export function AccountButton({
     initial,
     name,
@@ -38,14 +61,7 @@ export function AccountButton({
             )}
             {...props}
         >
-            <span
-                className={cn(
-                    "grid size-8 flex-none place-items-center rounded-[9px] text-sm font-bold",
-                    TONES[tone],
-                )}
-            >
-                {initial}
-            </span>
+            <AccountAvatar initial={initial} tone={tone} />
             <span className={cn("min-w-0 flex-1", railFade(collapsed))}>
                 <span className="block truncate text-base font-semibold">{name}</span>
                 <span className="block truncate text-sm text-faint">{sub}</span>

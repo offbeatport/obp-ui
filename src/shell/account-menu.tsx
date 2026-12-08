@@ -29,6 +29,7 @@ export type AccountMenuItem = {
 
 export type AccountMenuProps = {
     trigger: ReactNode;
+    header?: ReactNode;
     items: AccountMenuItem[];
     align?: "start" | "center" | "end";
     side?: "top" | "right" | "bottom" | "left";
@@ -87,8 +88,34 @@ function ThemeRow({
     );
 }
 
+export function AccountMenuHeader({
+    avatar,
+    name,
+    badge,
+    detail,
+}: {
+    avatar?: ReactNode;
+    name: ReactNode;
+    badge?: ReactNode;
+    detail?: ReactNode;
+}) {
+    return (
+        <div data-slot="account-menu-header" className="flex items-center gap-2.5 px-2 py-1.5">
+            {avatar}
+            <div className="flex min-w-0 flex-1 flex-col">
+                <span className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-semibold">{name}</span>
+                    {badge}
+                </span>
+                {detail && <span className="truncate text-sm text-muted-foreground">{detail}</span>}
+            </div>
+        </div>
+    );
+}
+
 export function AccountMenu({
     trigger,
+    header,
     items,
     align = "start",
     side = "top",
@@ -110,6 +137,12 @@ export function AccountMenu({
                     className,
                 )}
             >
+                {header && (
+                    <>
+                        <div className={comfortable ? "px-1" : undefined}>{header}</div>
+                        <DropdownMenuSeparator className={comfortable ? "my-1.5" : undefined} />
+                    </>
+                )}
                 {rows.map(({ item, key }) => {
                     const cls = cn(
                         rowClass,

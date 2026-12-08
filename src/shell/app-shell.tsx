@@ -60,7 +60,10 @@ export function AppShell({
         >
             {rail}
             <main
-                className={cn("flex min-w-0 flex-col overflow-y-auto bg-background", mainClassName)}
+                className={cn(
+                    "relative flex min-w-0 flex-col overflow-y-auto bg-background",
+                    mainClassName,
+                )}
             >
                 {children}
             </main>

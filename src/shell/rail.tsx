@@ -9,6 +9,7 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Link } from "../nav/link";
 import { useNav } from "../nav/ui-provider";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
 import { railFade, useRail } from "./rail-context";
 
 export type RailProps = {
@@ -138,26 +139,32 @@ export function Rail({
                         {headerBrand}
                         {aside}
                     </div>
-                    <button
-                        type="button"
-                        onClick={toggle}
-                        aria-label={label}
-                        title={label}
-                        className="group/toggle grid size-7 flex-none place-items-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        {collapsed && brandCollapsed !== undefined ? (
-                            <>
-                                <span className="col-start-1 row-start-1 grid place-items-center transition-opacity duration-150 group-hover/toggle:opacity-0 group-focus-visible/toggle:opacity-0 motion-reduce:transition-none">
-                                    {brandCollapsed}
-                                </span>
-                                <span className="col-start-1 row-start-1 opacity-0 transition-opacity duration-150 group-hover/toggle:opacity-100 group-focus-visible/toggle:opacity-100 motion-reduce:transition-none">
-                                    {glyph("size-4")}
-                                </span>
-                            </>
-                        ) : (
-                            glyph("size-4")
-                        )}
-                    </button>
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <button
+                                type="button"
+                                onClick={toggle}
+                                aria-label={label}
+                                className="group/toggle grid size-7 flex-none place-items-center rounded-md text-muted-foreground outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring"
+                            >
+                                {collapsed && brandCollapsed !== undefined ? (
+                                    <>
+                                        <span className="col-start-1 row-start-1 grid place-items-center transition-opacity duration-150 group-hover/toggle:opacity-0 group-focus-visible/toggle:opacity-0 motion-reduce:transition-none">
+                                            {brandCollapsed}
+                                        </span>
+                                        <span className="col-start-1 row-start-1 opacity-0 transition-opacity duration-150 group-hover/toggle:opacity-100 group-focus-visible/toggle:opacity-100 motion-reduce:transition-none">
+                                            {glyph("size-4.5")}
+                                        </span>
+                                    </>
+                                ) : (
+                                    glyph("size-4.5")
+                                )}
+                            </button>
+                        </TooltipTrigger>
+                        <TooltipContent side={collapsed ? "right" : "bottom"}>
+                            {label}
+                        </TooltipContent>
+                    </Tooltip>
                 </div>
             )}
 

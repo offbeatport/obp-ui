@@ -1,6 +1,11 @@
 export { AppShell, type AppShellProps } from "./app-shell";
-export { AccountButton, type AccountButtonProps } from "./account-button";
-export { AccountMenu, type AccountMenuItem, type AccountMenuProps } from "./account-menu";
+export { AccountAvatar, AccountButton, type AccountButtonProps } from "./account-button";
+export {
+    AccountMenu,
+    AccountMenuHeader,
+    type AccountMenuItem,
+    type AccountMenuProps,
+} from "./account-menu";
 export { EmptyStateCard, type EmptyStateCardProps } from "./empty-state-card";
 export { EntityRow, type EntityRowAction, type EntityRowProps } from "./entity-row";
 export type { IconComponent } from "../icons";
