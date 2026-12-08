@@ -39,4 +39,28 @@ function NoMatches({
     );
 }
 
-export { ClearFilters, NoMatches };
+function FilterCount({
+    shown,
+    total,
+    noun,
+    plural = `${noun}s`,
+}: {
+    shown: number | null | undefined;
+    total: number | null | undefined;
+    noun: string;
+    plural?: string;
+}) {
+    if (shown == null || total == null) {
+        return null;
+    }
+    return (
+        <output
+            data-slot="filter-count"
+            className="text-sm whitespace-nowrap text-muted-foreground tabular-nums"
+        >
+            {`${shown.toLocaleString()} of ${total.toLocaleString()} ${total === 1 ? noun : plural}`}
+        </output>
+    );
+}
+
+export { ClearFilters, FilterCount, NoMatches };

@@ -30,6 +30,7 @@ export * from "./pick-select";
 export * from "./popover";
 export * from "./radio-cards";
 export * from "./radio-group";
+export * from "./row-actions";
 export * from "./scroll-area";
 export * from "./search-input";
 export * from "./search-list";
