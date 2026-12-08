@@ -1,9 +1,10 @@
 "use client";
 
-import { IconChevronDown } from "@tabler/icons-react";
+import { IconCheck, IconChevronDown } from "@tabler/icons-react";
 import { Fragment, type ReactNode, useState } from "react";
 
 import { cn } from "../lib/cn";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "./dialog";
 import { Popover, PopoverContent, PopoverTrigger } from "./popover";
 import { SearchList } from "./search-list";
 import {
@@ -89,7 +90,7 @@ function optionText(option: PickOption): string {
         .join(" ");
 }
 
-function SearchChoice({ option }: { option: PickOption }) {
+function SearchChoice({ option, current }: { option: PickOption; current?: boolean }) {
     return (
         <span
             aria-disabled={option.disabled || undefined}
@@ -116,7 +117,122 @@ function SearchChoice({ option }: { option: PickOption }) {
                     {option.meta}
                 </span>
             )}
+            {current !== undefined && (
+                <span className="flex size-4 shrink-0 items-center justify-center text-primary">
+                    {current && <IconCheck aria-hidden="true" className="size-4" />}
+                    {current && <span className="sr-only">Current choice</span>}
+                </span>
+            )}
         </span>
+    );
+}
+
+function PickTriggerContent({
+    selected,
+    placeholder,
+}: {
+    selected: PickOption | undefined;
+    placeholder?: ReactNode;
+}) {
+    if (!selected) {
+        return <span className="min-w-0 truncate text-faint">{placeholder}</span>;
+    }
+    return (
+        <span className="flex min-w-0 flex-1 items-center gap-2">
+            {selected.icon && (
+                <span className="flex size-4 shrink-0 items-center justify-center text-muted-foreground">
+                    {selected.icon}
+                </span>
+            )}
+            <span className="min-w-0 truncate">{selected.label}</span>
+        </span>
+    );
+}
+
+function PickDialog({
+    id,
+    title,
+    ariaLabel,
+    value,
+    options,
+    onChange,
+    placeholder,
+    invalid,
+    disabled,
+    actions,
+    empty = "Nothing matches.",
+    trigger,
+    className,
+}: {
+    id: string;
+    title: string;
+    ariaLabel?: string;
+    value: string | null;
+    options: PickOption[];
+    onChange: (value: string) => void;
+    placeholder?: ReactNode;
+    invalid?: boolean;
+    disabled?: boolean;
+    actions?: ReactNode | ((close: () => void) => ReactNode);
+    empty?: ReactNode;
+    trigger?: ReactNode;
+    className?: string;
+}) {
+    const [open, setOpen] = useState(false);
+    const selected = options.find((option) => option.value === value);
+    const close = () => setOpen(false);
+    return (
+        <Dialog open={open} onOpenChange={setOpen}>
+            <DialogTrigger asChild>
+                <button
+                    type="button"
+                    id={id}
+                    disabled={disabled}
+                    aria-label={ariaLabel}
+                    aria-invalid={invalid || undefined}
+                    aria-haspopup="dialog"
+                    data-slot="pick-dialog-trigger"
+                    className={cn(
+                        trigger
+                            ? "inline-flex items-center gap-1.5 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50"
+                            : cn(selectTriggerVariants(), "w-full min-w-0 text-left"),
+                        className,
+                    )}
+                >
+                    {trigger ?? (
+                        <>
+                            <PickTriggerContent selected={selected} placeholder={placeholder} />
+                            <IconChevronDown aria-hidden="true" className="size-4 opacity-60" />
+                        </>
+                    )}
+                </button>
+            </DialogTrigger>
+            <DialogContent className="flex h-[min(36rem,calc(100%-2rem))] flex-col sm:max-w-xl">
+                <DialogHeader className="flex-row flex-wrap items-center justify-between gap-x-4 gap-y-2 pr-9">
+                    <DialogTitle className="pr-0">{title}</DialogTitle>
+                    {typeof actions === "function" ? actions(close) : actions}
+                </DialogHeader>
+                <SearchList
+                    items={options}
+                    itemKey={(option) => option.value}
+                    itemText={optionText}
+                    renderItem={(option) => (
+                        <SearchChoice option={option} current={option.value === value} />
+                    )}
+                    onPick={(option) => {
+                        if (!option.disabled) {
+                            onChange(option.value);
+                            close();
+                        }
+                    }}
+                    label={`Search: ${title}`}
+                    placeholder="Search"
+                    empty={empty}
+                    className="min-h-0 flex-1"
+                    listClassName="max-h-none"
+                />
+            </DialogContent>
+        </Dialog>
     );
 }
 
@@ -283,4 +399,4 @@ function PickSelect({
     );
 }
 
-export { PICK_SEARCH_PAST, PickSelect, type PickOption };
+export { PICK_SEARCH_PAST, PickDialog, PickSelect, type PickOption };

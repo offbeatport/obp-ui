@@ -370,9 +370,14 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      never branch on it. **A page's parents are `Breadcrumbs`** (`Crumb[]`, the current page left out unless it links).
      **A filtered list that shows nothing is `NoMatches`** with its reason and a Clear filters button; `ClearFilters`
      is the same button beside the filters, shown only while a filter is set. `useDebounced(value, ms)` settles typing.
-   - **A select whose list can grow is a `PickSelect`.** Up to 50 choices it is a plain `Select` (groups, separators,
-     a muted `meta` on the right, an optional large trigger with icon and description); past 50 (`searchPast`) the
-     same trigger opens a `SearchList` in a popover, so a long list never needs scrolling to find one item.
+   - **Picking one record from a list that can grow is a `PickDialog`.** Datasets, models, bases, sources: anything
+     people add more of. Its trigger looks like a select (the chosen label and icon, or the placeholder, and a
+     chevron), and a click opens a dialog with a title and a `SearchList` at any count, never a dropdown, so the
+     control is the same with 3 records or 3,000. It takes `PickSelect`'s options (`meta` on the right, `description`
+     or `group` under the label, `disabled`), marks the current choice with a check, and holds header `actions` such as
+     "Upload new"; a `trigger` swaps the select look for a button. Short fixed lists (formats, methods, presets) stay a
+     **`PickSelect`**: a plain `Select` with groups, separators, a muted `meta` on the right and an optional large
+     trigger with icon and description, which past 50 choices (`searchPast`) opens a `SearchList` in a popover.
    - **Picking one item that can come from a few places is a `TabbedSearchList`.** One search field over tabs
      (suggested, all, yours, add new): it filters every tab at once, each tab shows its match count, and a tab with
      no matches offers the tabs that have some. Groups label sections inside a tab, `actions` sit at the right end of

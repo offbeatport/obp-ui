@@ -111,7 +111,7 @@ import { JsonEditorDemo } from "./json-editor-demo";
 import { MarkdownEditorDemo } from "./markdown-editor-demo";
 import { NumberFieldDemo } from "./number-field-demo";
 import { OptionalNumberFieldDemo, SliderDemo } from "./optional-number-field-demo";
-import { SearchListDemo } from "./search-list-demo";
+import { PickDialogDemo, SearchListDemo } from "./search-list-demo";
 import { SearchMenuDemo } from "./search-menu-demo";
 import { SettingsRowDemo } from "./settings-row-demo";
 import { CollapsibleDemo, SheetDemo } from "./sheet-demo";
@@ -459,6 +459,8 @@ export function PrimitivesSection() {
             <SettingsRowDemo />
 
             <SearchListDemo />
+
+            <PickDialogDemo />
 
             <SearchMenuDemo />
 

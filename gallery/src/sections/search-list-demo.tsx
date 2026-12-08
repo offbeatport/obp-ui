@@ -1,3 +1,4 @@
+import { IconUpload } from "@tabler/icons-react";
 import {
     Badge,
     Button,
@@ -6,6 +7,7 @@ import {
     DialogDescription,
     DialogHeader,
     DialogTitle,
+    PickDialog,
     SearchList,
 } from "obp-ui";
 import { useState } from "react";
@@ -130,6 +132,57 @@ export function SearchListDemo() {
                     {
                         name: "empty, listClassName",
                         note: "the line shown when nothing matches, and a class for the list (max-h-[min(26rem,55vh)] by default).",
+                    },
+                ]}
+            />
+        </Spec>
+    );
+}
+
+const DATASETS = [
+    { value: "travel", label: "Travel intents", meta: "750 rows · v1", group: "Demo" },
+    { value: "banking", label: "Banking77", meta: "13,083 rows · v1", group: "Demo" },
+    { value: "tickets", label: "Support tickets", meta: "4,210 rows · v3", group: "Support" },
+    { value: "refunds", label: "Refund emails", meta: "980 rows · v2", group: "Support" },
+    { value: "drafts", label: "Reply drafts", meta: "240 rows · no version", disabled: true },
+];
+
+export function PickDialogDemo() {
+    const [value, setValue] = useState<string | null>("tickets");
+    return (
+        <Spec
+            name="PickDialog"
+            note="One record from a list that can grow: a select-looking trigger that opens a dialog with a SearchList, at any count. Short fixed lists stay a PickSelect."
+        >
+            <div className="grid max-w-sm gap-2">
+                <PickDialog
+                    id="demo-dataset"
+                    title="Choose a dataset"
+                    value={value}
+                    options={DATASETS}
+                    onChange={setValue}
+                    placeholder="Pick a dataset"
+                    actions={(close) => (
+                        <Button variant="outline" onClick={close}>
+                            <IconUpload />
+                            Upload new
+                        </Button>
+                    )}
+                />
+            </div>
+            <Api
+                items={[
+                    {
+                        name: "options, value, onChange",
+                        note: "PickSelect's options: meta on the right, description or group under the label, disabled; the current one carries a check.",
+                    },
+                    {
+                        name: "title, actions",
+                        note: "the dialog's title, and header actions such as Upload new (a function gets close).",
+                    },
+                    {
+                        name: "trigger",
+                        note: "a button's content in place of the select look, for a picker that adds rather than chooses.",
                     },
                 ]}
             />
