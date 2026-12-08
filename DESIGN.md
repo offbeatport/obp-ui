@@ -267,8 +267,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      trigger with the provider logo and model name that opens a list grouped by `group`, each model with one muted
      `detail` line such as context and price, a search past six models, a check on the current one, and an optional
      muted `hint` line under the list), then the app's own. A model's `icon` (any 16px mark, such as an app's own
-     avatar) replaces its provider logo. A model's `href` adds a ↗ on its row that opens that page instead of picking it
-     (`linkLabel` names it; `onLink` takes over for an app's router). Keys typed on the trigger never pick a model: they open the list and go into
+     avatar) replaces its provider logo. A model's `href` adds a → on its row that opens that page instead of picking it
+     (`linkLabel` names it in a tooltip; `onLink` takes over for an app's router). The → shows only on the hovered or
+     highlighted row (always on touch), so the list reads as models, not links. Keys typed on the trigger never pick a model: they open the list and go into
      its search, which takes focus as soon as it mounts. No avatars, no coloured
      bubbles, no typing dots. `CopyButton` is the `CodeBlock`'s copy on its own: the clipboard API, then the
      selection of `target` (or a scratch field), then "Press ⌘C".
