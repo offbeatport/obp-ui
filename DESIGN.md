@@ -305,7 +305,10 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      loads and a sticky footer holding "Showing N of M" and a Load more button for keyboard and screen readers; rows
      that arrive above the view (live updates) leave what the reader is looking at in place. Keep
      filters and search on the server too; headers sort only through `sorting` and `onSortingChange`, since sorting
-     the loaded rows alone would mislead. Plain `Table` is for short static tables (a spec sheet, a diff).
+     the loaded rows alone would mislead. Each row is memoised: it redraws only when its record, its selection or
+     the grid's view changes, so keep `columns`, `rows`, `rowLabel` and `rowActions` stable (`useMemo`, `useCallback`
+     or module-level functions); an inline `rowActions` redraws every row on every render, and selecting a row in a
+     list of 100 then takes a visible beat. Plain `Table` is for short static tables (a spec sheet, a diff).
      A hand-built table or grid that sorts from its headers uses `SortButton` (the DataGrid's own header button: a
      chevron on the sorted column only, nothing on the others) and puts `aria-sort={sortAria(direction)}` on the
      `th`; never a local sort header or another icon (arrows, selectors). Its columns resize with

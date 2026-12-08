@@ -1,5 +1,6 @@
 import { IconColumns3, IconRotate } from "@tabler/icons-react";
 import {
+    type Cell,
     type Column,
     type ColumnDef,
     type Row,
@@ -19,6 +20,7 @@ import {
     type PointerEvent,
     type ReactNode,
     type RefObject,
+    memo,
     useCallback,
     useEffect,
     useLayoutEffect,
@@ -271,50 +273,113 @@ function RowActions({ children }: { children: ReactNode }) {
     );
 }
 
-function selectionColumn<T>(
-    selected: string[],
-    onChange: (ids: string[]) => void,
-    rowLabel: ((row: T) => string) | undefined,
-): ColumnDef<T, unknown> {
+function selectionColumn<T>(): ColumnDef<T, unknown> {
     return {
         id: SELECT,
         enableSorting: false,
         enableHiding: false,
         enableResizing: false,
         size: 40,
-        header: ({ table }) => {
-            const ids = table.getRowModel().rows.map((row) => row.id);
-            const count = ids.filter((id) => selected.includes(id)).length;
-            const state = count === 0 ? false : count === ids.length ? true : "indeterminate";
-            return (
-                <Checkbox
-                    aria-label="Select all rows"
-                    checked={state}
-                    onCheckedChange={(value) =>
-                        onChange(
-                            value === true
-                                ? [...new Set([...selected, ...ids])]
-                                : selected.filter((id) => !ids.includes(id)),
-                        )
-                    }
-                />
-            );
-        },
-        cell: ({ row }) => (
-            <Checkbox
-                aria-label={`Select ${rowLabel?.(row.original) ?? row.id}`}
-                checked={selected.includes(row.id)}
-                onCheckedChange={(value) =>
-                    onChange(
-                        value === true
-                            ? [...selected, row.id]
-                            : selected.filter((id) => id !== row.id),
-                    )
-                }
-            />
-        ),
     };
 }
+
+function SelectAll({
+    ids,
+    selected,
+    onChange,
+}: {
+    ids: string[];
+    selected: string[];
+    onChange: (ids: string[]) => void;
+}) {
+    const chosen = new Set(selected);
+    const count = ids.filter((id) => chosen.has(id)).length;
+    const state = count === 0 ? false : count === ids.length ? true : "indeterminate";
+    return (
+        <Checkbox
+            aria-label="Select all rows"
+            checked={state}
+            onCheckedChange={(value) => {
+                const shown = new Set(ids);
+                onChange(
+                    value === true
+                        ? [...new Set([...selected, ...ids])]
+                        : selected.filter((id) => !shown.has(id)),
+                );
+            }}
+        />
+    );
+}
+
+type RowView<T> = {
+    density: Density;
+    fixed: boolean;
+    clickable: boolean;
+    selectable: boolean;
+    rowLabel: ((row: T) => string) | undefined;
+    rowActions: ((row: T) => ReactNode) | undefined;
+    onRowClick: (event: MouseEvent<HTMLTableRowElement>, row: Row<T>) => void;
+    onRowKey: (event: KeyboardEvent<HTMLTableRowElement>, index: number, row: Row<T>) => void;
+    onSelect: (id: string, selected: boolean) => void;
+};
+
+type GridRowProps<T> = {
+    row: Row<T>;
+    cells: Cell<T, unknown>[];
+    index: number;
+    selected: boolean;
+    measure?: (node: Element | null) => void;
+    view: RowView<T>;
+};
+
+function GridRowLine<T>({ row, cells, index, selected, measure, view }: GridRowProps<T>) {
+    return (
+        <TableRow
+            ref={measure}
+            data-index={index}
+            data-row-id={row.id}
+            tabIndex={view.clickable ? 0 : undefined}
+            aria-label={view.rowLabel?.(row.original)}
+            onKeyDown={view.clickable ? (event) => view.onRowKey(event, index, row) : undefined}
+            onClick={
+                view.clickable || view.selectable
+                    ? (event) => view.onRowClick(event, row)
+                    : undefined
+            }
+            data-state={selected ? "selected" : undefined}
+            className={cn(
+                "group/row",
+                view.clickable && "cursor-pointer outline-none focus-visible:bg-secondary",
+            )}
+        >
+            {cells.map((cell) => (
+                <TableCell
+                    key={cell.id}
+                    data-grid-select={cell.column.id === SELECT || undefined}
+                    className={cn(
+                        view.density === "compact" ? "py-1" : "py-2",
+                        view.fixed && "overflow-hidden text-ellipsis",
+                    )}
+                >
+                    {cell.column.id === SELECT ? (
+                        <Checkbox
+                            aria-label={`Select ${view.rowLabel?.(row.original) ?? row.id}`}
+                            checked={selected}
+                            onCheckedChange={(value) => view.onSelect(row.id, value === true)}
+                        />
+                    ) : (
+                        flexRender(cell.column.columnDef.cell, cell.getContext())
+                    )}
+                </TableCell>
+            ))}
+            {view.rowActions && <RowActions>{view.rowActions(row.original)}</RowActions>}
+        </TableRow>
+    );
+}
+
+const GridRow = memo(GridRowLine) as typeof GridRowLine;
+
+const NO_SORTING: SortingState = [];
 
 function titled<T>(column: ColumnDef<T, unknown>): boolean {
     const header = column.header;
@@ -767,7 +832,7 @@ export function DataGrid<T>({
 }: DataGridProps<T>) {
     const [ownSorting, setOwnSorting] = useState<SortingState>(initialSort);
     const manualSorting = onSortingChange !== undefined;
-    const sorting = manualSorting ? (serverSorting ?? []) : ownSorting;
+    const sorting = manualSorting ? (serverSorting ?? NO_SORTING) : ownSorting;
     const infinite = onLoadMore !== undefined;
     const [visibility, setVisibility] = useState<VisibilityState>(() =>
         readVisibility(storageKey, hiddenColumns),
@@ -777,9 +842,11 @@ export function DataGrid<T>({
     useEffect(() => writeDensity(storageKey, density), [storageKey, density]);
     const selectable = selectedIds !== undefined && onSelectedIdsChange !== undefined;
     const defaulted = useMemo(() => columns.map(withSortDefault), [columns]);
-    const allColumns = selectable
-        ? [selectionColumn<T>(selectedIds, onSelectedIdsChange, rowLabel), ...defaulted]
-        : defaulted;
+    const allColumns = useMemo(
+        () => (selectable ? [selectionColumn<T>(), ...defaulted] : defaulted),
+        [selectable, defaulted],
+    );
+    const selectedSet = useMemo(() => new Set(selectedIds ?? []), [selectedIds]);
     const table = useReactTable({
         data: rows,
         columns: allColumns,
@@ -870,12 +937,13 @@ export function DataGrid<T>({
     };
     const selecting = selectable && selectedIds.length > 0;
     const clickable = Boolean(onOpen) || selecting;
-    const toggle = (id: string) =>
+    const setSelected = (id: string, chosen: boolean) =>
         onSelectedIdsChange?.(
-            selectedIds?.includes(id)
-                ? selectedIds.filter((item) => item !== id)
-                : [...(selectedIds ?? []), id],
+            chosen
+                ? [...(selectedIds ?? []).filter((item) => item !== id), id]
+                : (selectedIds ?? []).filter((item) => item !== id),
         );
+    const toggle = (id: string) => setSelected(id, !selectedSet.has(id));
     const activate = (row: Row<T>) => (selecting ? toggle(row.id) : onOpen?.(row.original));
     const onClick = (event: MouseEvent<HTMLTableRowElement>, row: Row<T>) => {
         const target = event.target as HTMLElement;
@@ -920,36 +988,57 @@ export function DataGrid<T>({
             toggle(row.id);
         }
     };
+    const handlers = useRef({ click: onClick, key: onKey, select: setSelected });
+    useLayoutEffect(() => {
+        handlers.current = { click: onClick, key: onKey, select: setSelected };
+    });
+    const onRowClick = useCallback(
+        (event: MouseEvent<HTMLTableRowElement>, row: Row<T>) => handlers.current.click(event, row),
+        [],
+    );
+    const onRowKey = useCallback(
+        (event: KeyboardEvent<HTMLTableRowElement>, index: number, row: Row<T>) =>
+            handlers.current.key(event, index, row),
+        [],
+    );
+    const onSelect = useCallback(
+        (id: string, chosen: boolean) => handlers.current.select(id, chosen),
+        [],
+    );
+    const view = useMemo<RowView<T>>(
+        () => ({
+            density,
+            fixed,
+            clickable,
+            selectable,
+            rowLabel,
+            rowActions,
+            onRowClick,
+            onRowKey,
+            onSelect,
+        }),
+        [
+            density,
+            fixed,
+            clickable,
+            selectable,
+            rowLabel,
+            rowActions,
+            onRowClick,
+            onRowKey,
+            onSelect,
+        ],
+    );
     const renderRow = (row: Row<T>, index: number, measure?: (node: Element | null) => void) => (
-        <TableRow
+        <GridRow
             key={row.id}
-            ref={measure}
-            data-index={index}
-            data-row-id={row.id}
-            tabIndex={clickable ? 0 : undefined}
-            aria-label={rowLabel?.(row.original)}
-            onKeyDown={clickable ? (event) => onKey(event, index, row) : undefined}
-            onClick={clickable || selectable ? (event) => onClick(event, row) : undefined}
-            data-state={selectedIds?.includes(row.id) ? "selected" : undefined}
-            className={cn(
-                "group/row",
-                clickable && "cursor-pointer outline-none focus-visible:bg-secondary",
-            )}
-        >
-            {row.getVisibleCells().map((cell) => (
-                <TableCell
-                    key={cell.id}
-                    data-grid-select={cell.column.id === SELECT || undefined}
-                    className={cn(
-                        density === "compact" ? "py-1" : "py-2",
-                        fixed && "overflow-hidden text-ellipsis",
-                    )}
-                >
-                    {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                </TableCell>
-            ))}
-            {rowActions && <RowActions>{rowActions(row.original)}</RowActions>}
-        </TableRow>
+            row={row}
+            cells={row.getVisibleCells()}
+            index={index}
+            selected={selectedSet.has(row.id)}
+            measure={measure}
+            view={view}
+        />
     );
     const rowsProps: RowsProps<T> = {
         rows: sorted,
@@ -1025,10 +1114,16 @@ export function DataGrid<T>({
                         <TableRow key={group.id} className="hover:bg-transparent">
                             {group.headers.map((header, position) => {
                                 const column = header.column;
-                                const title = flexRender(
-                                    column.columnDef.header,
-                                    header.getContext(),
-                                );
+                                const title =
+                                    column.id === SELECT && selectable ? (
+                                        <SelectAll
+                                            ids={sorted.map((row) => row.id)}
+                                            selected={selectedIds}
+                                            onChange={onSelectedIdsChange}
+                                        />
+                                    ) : (
+                                        flexRender(column.columnDef.header, header.getContext())
+                                    );
                                 const last = position === group.headers.length - 1;
                                 return (
                                     <TableHead
