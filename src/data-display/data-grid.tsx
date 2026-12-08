@@ -43,7 +43,7 @@ import {
 import { InfoTip } from "../primitives/info-tip";
 import { Skeleton } from "../primitives/skeleton";
 import { TableCell, TableHead, TableRow } from "../primitives/table";
-import { ColumnResizer } from "./column-sizing";
+import { ColumnResizer, naturalWidth } from "./column-sizing";
 import { HeaderTip } from "./header-tip";
 import { SortButton, sortAria } from "./sort-button";
 
@@ -57,6 +57,7 @@ declare module "@tanstack/react-table" {
 const INTERACTIVE =
     "a, button, input, select, textarea, label, summary, [role='menuitem'], [role='checkbox'], [role='switch'], [role='tab'], [data-grid-ignore]";
 const MIN_COLUMN = 48;
+const MEASURED_ROWS = 200;
 const VIRTUAL_FROM = 150;
 const ESTIMATED_ROW = 44;
 const PICKER_WIDTH = 36;
@@ -336,28 +337,6 @@ function scrollParent(node: HTMLElement | null): HTMLElement | null {
     return null;
 }
 
-function Resizer({
-    label,
-    onStart,
-    onStep,
-    onReset,
-}: {
-    label: string;
-    onStart: (event: PointerEvent<HTMLElement>) => void;
-    onStep: (delta: number) => void;
-    onReset: () => void;
-}) {
-    return (
-        <ColumnResizer
-            label={label}
-            title="Drag to resize, double-click to reset"
-            onStart={onStart}
-            onStep={onStep}
-            onDoubleClick={onReset}
-        />
-    );
-}
-
 function headerLabel<T>(column: Column<T, unknown>): string {
     const header = column.columnDef.header;
     return typeof header === "string" ? header : column.id;
@@ -411,13 +390,22 @@ function useColumnWidths<T>(
         const base = measured();
         setWidths({ ...base, [column.id]: clamp(column, (base[column.id] ?? 120) + delta) });
     };
-    const reset = (column: Column<T, unknown>) =>
-        setWidths((current) => {
-            const { [column.id]: _, ...rest } = current;
-            return rest;
-        });
+    const fit = (column: Column<T, unknown>) => {
+        const head = cells.current.get(column.id);
+        const table = head?.closest("table");
+        if (!head || !table) {
+            return;
+        }
+        const host = table.parentElement ?? document.body;
+        const found = [...table.rows]
+            .slice(0, MEASURED_ROWS)
+            .map((row) => row.cells[head.cellIndex])
+            .filter((cell): cell is HTMLTableCellElement => cell?.colSpan === 1);
+        const natural = Math.max(...found.map((cell) => naturalWidth(cell, host)));
+        setWidths({ ...measured(), [column.id]: clamp(column, natural) });
+    };
     const resetAll = () => setWidths({});
-    return { widths, resizable, start, step, reset, resetAll };
+    return { widths, resizable, start, step, fit, resetAll };
 }
 
 function overflows(box: HTMLElement, inner: HTMLElement): boolean {
@@ -1082,11 +1070,11 @@ export function DataGrid<T>({
                                         {resizable &&
                                             !last &&
                                             column.columnDef.enableResizing !== false && (
-                                                <Resizer
+                                                <ColumnResizer
                                                     label={headerLabel(column)}
                                                     onStart={(event) => sizing.start(event, column)}
                                                     onStep={(delta) => sizing.step(column, delta)}
-                                                    onReset={() => sizing.reset(column)}
+                                                    onDoubleClick={() => sizing.fit(column)}
                                                 />
                                             )}
                                     </TableHead>

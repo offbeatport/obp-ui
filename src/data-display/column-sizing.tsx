@@ -9,6 +9,7 @@ import {
 } from "react";
 import { cn } from "../lib/cn";
 import { prefStorage } from "../lib/storage";
+import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
 
 export type ColumnSize = {
     id: string;
@@ -82,40 +83,98 @@ function release(node: Element): void {
     }
 }
 
-function naturalWidth(cell: HTMLElement, host: HTMLElement): number {
+const INHERITED = [
+    "font",
+    "fontVariantNumeric",
+    "fontFeatureSettings",
+    "letterSpacing",
+    "textTransform",
+] as const;
+
+const LAYOUT = [
+    "flexDirection",
+    "alignItems",
+    "columnGap",
+    "rowGap",
+    "gridTemplateColumns",
+    "paddingLeft",
+    "paddingRight",
+    "borderLeftWidth",
+    "borderRightWidth",
+    "borderLeftStyle",
+    "borderRightStyle",
+] as const;
+
+function layoutOf(style: CSSStyleDeclaration): string {
+    if (style.display === "table-cell" || style.display.startsWith("inline")) {
+        return style.display.includes("flex")
+            ? "flex"
+            : style.display.includes("grid")
+              ? "grid"
+              : "block";
+    }
+    return style.display;
+}
+
+function copyOf(cell: HTMLElement, style: CSSStyleDeclaration): HTMLElement {
+    const copy = document.createElement("div");
+    copy.className = cell.className;
+    for (const child of cell.childNodes) {
+        if (!(child instanceof HTMLElement && child.dataset.columnResizer !== undefined)) {
+            copy.appendChild(child.cloneNode(true));
+        }
+    }
+    for (const property of LAYOUT) {
+        copy.style[property] = style[property];
+    }
+    copy.style.display = layoutOf(style);
+    copy.style.flexWrap = "nowrap";
+    copy.style.position = "static";
+    copy.style.width = "max-content";
+    copy.style.minWidth = "0";
+    release(copy);
+    return copy;
+}
+
+export function naturalWidth(cell: HTMLElement, host: HTMLElement): number {
     const style = getComputedStyle(cell);
     const probe = document.createElement("div");
     probe.style.cssText = PROBE;
-    probe.style.font = style.font;
-    probe.style.fontVariantNumeric = style.fontVariantNumeric;
-    probe.style.fontFeatureSettings = style.fontFeatureSettings;
-    probe.style.letterSpacing = style.letterSpacing;
-    for (const child of cell.childNodes) {
-        if (!(child instanceof HTMLElement && child.dataset.columnResizer !== undefined)) {
-            probe.appendChild(child.cloneNode(true));
-        }
+    for (const property of INHERITED) {
+        probe.style[property] = style[property];
     }
-    release(probe);
+    const copy = copyOf(cell, style);
+    probe.appendChild(copy);
     host.appendChild(probe);
-    const content = probe.getBoundingClientRect().width;
+    const width = copy.getBoundingClientRect().width;
     probe.remove();
-    const frame =
-        Number.parseFloat(style.paddingLeft) +
-        Number.parseFloat(style.paddingRight) +
-        Number.parseFloat(style.borderLeftWidth) +
-        Number.parseFloat(style.borderRightWidth);
-    return Math.ceil(content + frame) + 1;
+    return Math.ceil(width) + 1;
+}
+
+function cellsOf(table: HTMLElement, id: string): HTMLElement[] {
+    return [...table.querySelectorAll<HTMLElement>(`[data-column="${CSS.escape(id)}"]`)];
 }
 
 function measure(table: HTMLElement, id: string): number | null {
-    const cells = [
-        ...table.querySelectorAll<HTMLElement>(`[data-column="${CSS.escape(id)}"]`),
-    ].slice(0, MEASURED_CELLS);
+    const cells = cellsOf(table, id).slice(0, MEASURED_CELLS);
     if (cells.length === 0) {
         return null;
     }
     const host = table.parentElement ?? document.body;
     return Math.max(...cells.map((cell) => naturalWidth(cell, host)));
+}
+
+function renderedWidth(table: HTMLElement, id: string): number | null {
+    const [cell] = cellsOf(table, id);
+    return cell ? cell.getBoundingClientRect().width : null;
+}
+
+function overheadOf(table: HTMLElement, columns: ColumnSize[]): number {
+    const shown = columns.reduce(
+        (total, column) => total + (renderedWidth(table, column.id) ?? 0),
+        0,
+    );
+    return Math.max(0, table.getBoundingClientRect().width - shown);
 }
 
 function clampTo(column: ColumnSize, width: number, max = Number.POSITIVE_INFINITY): number {
@@ -136,8 +195,9 @@ function capped(natural: Widths, base: Widths, level: number): Widths {
 }
 
 function fitInto(natural: Widths, base: Widths, room: number): Widths {
-    if (sum(natural) <= room) {
-        return natural;
+    const total = sum(natural);
+    if (total <= room) {
+        return total > 0 ? spread(natural, room / total) : natural;
     }
     let low = 0;
     let high = Math.max(0, ...Object.values(natural));
@@ -152,6 +212,12 @@ function fitInto(natural: Widths, base: Widths, room: number): Widths {
     return capped(natural, base, low);
 }
 
+function spread(natural: Widths, scale: number): Widths {
+    return Object.fromEntries(
+        Object.entries(natural).map(([id, width]) => [id, Math.floor(width * scale)]),
+    );
+}
+
 export function ColumnResizer({
     label,
     title = "Drag to resize, double-click to fit",
@@ -161,26 +227,32 @@ export function ColumnResizer({
     className,
 }: ColumnResizerProps) {
     return (
-        <button
-            type="button"
-            data-column-resizer=""
-            aria-label={`Resize ${label}`}
-            title={title}
-            onPointerDown={onStart}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={(event) => event.stopPropagation()}
-            onDoubleClick={onDoubleClick}
-            onKeyDown={(event) => {
-                if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-                    event.preventDefault();
-                    onStep(event.key === "ArrowLeft" ? -STEP : STEP);
-                }
-            }}
-            className={cn(
-                "absolute top-0 right-0 z-10 h-full w-2 cursor-col-resize touch-none select-none outline-none after:absolute after:inset-y-1 after:right-0 after:w-px after:bg-input after:opacity-0 hover:after:w-0.5 hover:after:bg-primary focus-visible:after:w-0.5 focus-visible:after:bg-primary focus-visible:after:opacity-100 active:after:opacity-100 [tr:hover_&]:after:opacity-100 [[data-resize-row]:hover_&]:after:opacity-100",
-                className,
-            )}
-        />
+        <Tooltip>
+            <TooltipTrigger asChild>
+                <button
+                    type="button"
+                    data-column-resizer=""
+                    aria-label={`Resize ${label}`}
+                    onPointerDown={onStart}
+                    onMouseDown={(event) => event.preventDefault()}
+                    onClick={(event) => event.stopPropagation()}
+                    onDoubleClick={onDoubleClick}
+                    onKeyDown={(event) => {
+                        if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+                            event.preventDefault();
+                            onStep(event.key === "ArrowLeft" ? -STEP : STEP);
+                        }
+                    }}
+                    className={cn(
+                        "absolute top-0 right-0 z-10 h-full w-2 cursor-col-resize touch-none select-none outline-none after:absolute after:inset-y-1 after:right-0 after:w-px after:bg-input after:opacity-0 hover:after:w-0.5 hover:after:bg-primary focus-visible:after:w-0.5 focus-visible:after:bg-primary focus-visible:after:opacity-100 active:after:opacity-100 [tr:hover_&]:after:opacity-100 [[data-resize-row]:hover_&]:after:opacity-100",
+                        className,
+                    )}
+                />
+            </TooltipTrigger>
+            <TooltipContent side="bottom" className="font-normal">
+                {title}
+            </TooltipContent>
+        </Tooltip>
     );
 }
 
@@ -212,29 +284,32 @@ export function useColumnSizing({
             if (!table) {
                 return;
             }
+            const shown = latest.current.filter(
+                (column) => renderedWidth(table, column.id) !== null,
+            );
             const natural: Widths = {};
             const base: Widths = {};
-            let fixed = 0;
-            for (const column of latest.current) {
-                const kept = keep[column.id];
-                const found = column.flex || kept !== undefined ? null : measure(table, column.id);
+            let held = 0;
+            for (const column of shown) {
+                const kept = column.flex ? undefined : keep[column.id];
+                if (kept !== undefined) {
+                    held += kept;
+                    continue;
+                }
+                const least = column.flex ? (column.min ?? MIN_COLUMN) : column.width;
+                const found = measure(table, column.id) ?? least;
+                base[column.id] = clampTo(column, least);
+                natural[column.id] = clampTo(column, Math.max(found, least), column.max ?? MAX_FIT);
+            }
+            const available = table.parentElement?.clientWidth ?? Number.POSITIVE_INFINITY;
+            const room = available - overheadOf(table, shown) - held;
+            const next = fitInto(natural, base, room);
+            for (const column of shown) {
                 if (column.flex) {
-                    fixed += column.min ?? column.width;
-                } else if (kept !== undefined) {
-                    fixed += kept;
-                } else if (found === null) {
-                    fixed += column.width;
-                } else {
-                    base[column.id] = clampTo(column, column.width);
-                    natural[column.id] = clampTo(
-                        column,
-                        Math.max(found, column.width),
-                        column.max ?? MAX_FIT,
-                    );
+                    delete next[column.id];
                 }
             }
-            const room = (table.parentElement?.clientWidth ?? Number.POSITIVE_INFINITY) - fixed;
-            setFitted(fitInto(natural, base, room));
+            setFitted(next);
         },
         [table],
     );
@@ -261,20 +336,29 @@ export function useColumnSizing({
         observer.observe(box);
         return () => observer.disconnect();
     }, [table, fitting, fitAll]);
-    const set = (id: string, next: number) => {
+    const slack = (): number => {
+        const flex = columns.find((column) => column.flex);
+        const rendered = flex && table ? renderedWidth(table, flex.id) : null;
+        if (!flex || rendered === null) {
+            return Number.POSITIVE_INFINITY;
+        }
+        return Math.max(0, rendered - (flex.min ?? MIN_COLUMN));
+    };
+    const set = (id: string, next: number, max?: number) => {
         const column = columnOf(id);
         if (column) {
-            setStored((current) => ({ ...current, [id]: clampTo(column, next) }));
+            setStored((current) => ({ ...current, [id]: clampTo(column, next, max) }));
         }
     };
     const start = (event: PointerEvent<HTMLElement>, id: string) => {
         event.preventDefault();
         event.stopPropagation();
         const from = width(id) ?? 0;
+        const limit = from + slack();
         const x = event.clientX;
         const target = event.currentTarget;
         target.setPointerCapture(event.pointerId);
-        const move = (next: globalThis.PointerEvent) => set(id, from + next.clientX - x);
+        const move = (next: globalThis.PointerEvent) => set(id, from + next.clientX - x, limit);
         const stop = () => {
             target.removeEventListener("pointermove", move);
             target.removeEventListener("pointerup", stop);
@@ -284,10 +368,14 @@ export function useColumnSizing({
         target.addEventListener("pointerup", stop);
         target.addEventListener("pointercancel", stop);
     };
+    const step = (id: string, delta: number) => {
+        const from = width(id) ?? 0;
+        set(id, from + delta, from + slack());
+    };
     const fit = (id: string) => {
         const natural = table ? measure(table, id) : null;
         if (natural !== null) {
-            set(id, natural);
+            set(id, natural, (width(id) ?? 0) + slack());
         }
     };
     const reset = () => {
@@ -313,7 +401,7 @@ export function useColumnSizing({
                 : {
                       label,
                       onStart: (event) => start(event, id),
-                      onStep: (delta) => set(id, (width(id) ?? 0) + delta),
+                      onStep: (delta) => step(id, delta),
                       onDoubleClick: () => fit(id),
                   },
         fit,
