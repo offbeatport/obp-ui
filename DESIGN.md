@@ -42,7 +42,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
    interrupts it, which is what makes a scoped preview possible). A component that has only been
    looked at in one mode is not finished.
    People pick the mode with the account menu's Theme row, or `<ThemeSwitch />` (System, Light, Dark) where there
-   is no menu yet, such as a sign-in page. System is the default.
+   is no menu yet, such as a sign-in page. System is the default. The account menu opens with an
+   `AccountMenuHeader` (`AccountMenu`'s `header`): the `AccountAvatar`, the name with a role `Badge`, and the email
+   in muted text, over a separator.
 4. **Contrast floors**, measured across the eighteen palettes in `src/lib/palette.ts`, both modes.
    There are two ways to declare one, and the floors are the same for both.
    `makePalette({ light: { primary, accent, accentForeground }, dark: { primary,
@@ -282,8 +284,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      Advanced group in a settings panel. It is not navigation: sibling pages are a `TabNav`.
    - **Sibling pages are a `TabNav`.** A page split into sub-pages with their own URLs puts underlined link tabs
      under its header, full width, rather than a side menu; `Tabs` is for state inside one page.
-   - **Lists of records are a `DataGrid`.** Sorting and resizable columns are on by default, the
-     header sticks, and rows virtualise from 150. Every column with an accessor sorts from its header
+   - **Lists of records are a `DataGrid`.** Sorting and resizable columns are on by default (drag, arrow keys,
+     or double-click a column's edge to fit its content), the header sticks, and rows virtualise from 150. Every column with an accessor sorts from its header
      button (a chevron marks the order, `aria-sort` names it, Enter or Space toggles it); give each one
      an accessor that sorts sensibly (numbers as numbers, times as timestamps, statuses by a rank) and
      opt a column out with `enableSorting: false`. Display columns without an accessor, columns without
@@ -307,9 +309,13 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      A hand-built table or grid that sorts from its headers uses `SortButton` (the DataGrid's own header button: a
      chevron on the sorted column only, nothing on the others) and puts `aria-sort={sortAria(direction)}` on the
      `th`; never a local sort header or another icon (arrows, selectors). Its columns resize with
-     `useColumnSizing` (one `flex` column takes the leftover width, the others fit their content on load and
-     when `fitKey` changes, a `storageKey` keeps what a person dragged) and a `ColumnResizer` in each `th`
-     (`relative`): drag, arrow keys, double-click to fit. A CSS grid list works too: `tableRef` takes the grid,
+     `useColumnSizing` (on load and when `fitKey` changes every shown column fits its content, room left over is
+     shared in proportion, and what does not fit is taken from the widest first; one `flex` column takes what the
+     others leave and never goes under its `min`, so a drag, an arrow key or a double-click stops there instead of
+     squeezing the others; a column with no cells costs no width; a `storageKey` keeps what a person dragged) and a
+     `ColumnResizer` in each `th` (`relative`): drag, arrow keys, double-click to fit, its hint in a `Tooltip`.
+     Padding at a row's edges goes on its first and last cells, not on a subgrid row, so a fitted width
+     includes it. A CSS grid list works too: `tableRef` takes the grid,
      `width(id)` feeds its `grid-template-columns`, and the header row carries `data-resize-row`. Its 1px separator shows only while the header row is hovered
      or the handle is focused or dragged, so a resting header reads clean. Mark every cell of a column with `data-column`, and
      offer `reset` as "Reset column widths" in the page's view menu.
@@ -348,6 +354,15 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      inside it never flashes either. A `Busy` with no label only delays and marks a region that sits inside a
      labelled one. Never a "Loading…" line, a spinner on its own or an empty panel; a button that is working takes
      `loading` instead.
+   - **Actions on a row of a hand-built list are `RowActions` of `RowAction`s.** A settings list of connections,
+     keys or routes puts Test, Edit and Delete at the row's right end as ghost icon buttons (`size="icon-sm"`, a
+     Tabler icon, the name in `aria-label` and in a `Tooltip`), hidden until the row (`group/row`) is hovered or
+     anything in it has keyboard focus, kept while a menu or dialog it opened is up, and always shown on touch.
+     It is the one sanctioned hover reveal for row actions, beside the `DataGrid`'s `rowActions` and the `Tree`'s
+     `TreeRowMenu`; never hide a row's only way to an action behind hover alone. An action that cannot run now
+     takes `blocked` with the reason: it stays focusable, is drawn at half strength and its tooltip says why.
+     Destructive ones (`destructive`) go last and turn red on hover; a confirmation is still a `ConfirmDialog`,
+     with the `RowAction` as its `trigger`.
    - **Picking one item from a long list is a `SearchList`.** A search field over the list it filters, in a dialog or
      inline: the first match is highlighted, arrows move, Enter or a click picks, Escape clears. Leave already-picked
      items out of `items` rather than disabling them.
@@ -371,7 +386,12 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      `/` (off in text fields) and Cmd/Ctrl+K to focus it, and show `/` as the field's `shortcut`.
    - **Several filters on one list fold into a `FilterMenu`.** One outline button with the active count; its panel
      has a titled section per filter (checkboxes with counts, or a switch), the number of matches and Clear. Use
-     separate `CheckboxSelect`s only when there are one or two filters and room for them.
+     separate `CheckboxSelect`s only when there are one or two filters and room for them. A `CheckboxSelect`
+     trigger sizes to what it says, from 8rem to 16rem, and past that truncates with the whole text in a
+     `Tooltip`; its list opens under its left edge and grows to its longest option, up to 24rem, and truncates past it.
+   - **A filtered list says how much it shows.** `FilterCount` sits after the filters and `ClearFilters`: "3 of 11
+     jobs", the same words whether a filter is set or not, so the toolbar never jumps; give `plural` when the noun
+     does not take an s. It is an `output`, so a screen reader hears the new count after a filter changes.
    - **Shortcuts are visible `Kbd`s.** A key a screen answers to shows where it acts: a `Kbd` inside the button
      it presses (it takes the button's ink), or a `KbdHint` line, keys then what they do, under the toolbar.
      Single-letter keys stay off while focus is in a text field.
