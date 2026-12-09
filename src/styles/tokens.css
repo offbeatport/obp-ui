@@ -35,6 +35,7 @@
     --border-soft: #e4e4e5;
     --input: #88898b;
     --input-background: var(--card);
+    --control-border: var(--input);
     --tabs-background: var(--background);
     --tabs-active: var(--accent);
     --ring: var(--primary);
@@ -147,6 +148,7 @@
     --border-soft: #262728;
     --input: #717378;
     --input-background: var(--card);
+    --control-border: var(--input);
     --ring: var(--primary);
 
     --success: #22c55e;
@@ -252,6 +254,7 @@
     --color-border-soft: var(--border-soft);
     --color-input: var(--input);
     --color-input-background: var(--input-background);
+    --color-control-border: var(--control-border);
     --color-tabs-background: var(--tabs-background);
     --color-tabs-active: var(--tabs-active);
     --color-ring: var(--ring);

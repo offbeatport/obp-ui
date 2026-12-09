@@ -558,6 +558,7 @@ const ROLES: Record<keyof ThemePaletteColors, "surface" | "ink" | "brand"> = {
     border: "surface",
     borderSoft: "surface",
     input: "surface",
+    controlBorder: "surface",
     inputBackground: "surface",
     tabsBackground: "surface",
     tabsActive: "surface",

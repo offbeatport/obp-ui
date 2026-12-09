@@ -384,6 +384,7 @@ const VARS: [keyof ThemePaletteColors, string][] = [
     ["faint", "--faint"],
     ["border", "--border"],
     ["input", "--input"],
+    ["controlBorder", "--control-border"],
     ["inputBackground", "--input-background"],
     ["tabsBackground", "--tabs-background"],
     ["tabsActive", "--tabs-active"],

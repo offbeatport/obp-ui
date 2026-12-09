@@ -75,6 +75,10 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      tab - and WCAG 1.4.11 asks 3:1 of it. Every palette sets it: `makePalette` derives it from the
      lightness ladder, `brandPalette` takes it as a literal. `--border` and `--border-soft` draw
      structure (panel edges, dividers) and stay quiet; they have no floor.
+     `--control-border` draws the outline button's edge and defaults to `--input`; a palette may set
+     `controlBorder` softer, as Cobalt light does (`#cdcfd1`), because a button's label and icon identify it and WCAG
+     1.4.11 asks 3:1 only of an edge that alone shows a control is there. Fields, selects, checkboxes and radios keep
+     `--input`.
      `--input-background` is the fill behind those controls. It defaults to `--card`, and a palette
      may set `inputBackground` to raise it; `--input` must still clear
      3:1 against the surface around the control.
