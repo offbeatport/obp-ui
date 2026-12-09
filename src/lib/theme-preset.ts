@@ -385,6 +385,8 @@ const VARS: [keyof ThemePaletteColors, string][] = [
     ["border", "--border"],
     ["input", "--input"],
     ["controlBorder", "--control-border"],
+    ["tableHead", "--table-head"],
+    ["navActive", "--nav-active"],
     ["inputBackground", "--input-background"],
     ["tabsBackground", "--tabs-background"],
     ["tabsActive", "--tabs-active"],

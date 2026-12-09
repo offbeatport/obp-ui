@@ -9,6 +9,8 @@ export type ThemePaletteColors = {
     borderSoft: string;
     input: string;
     controlBorder?: string;
+    tableHead?: string;
+    navActive?: string;
     inputBackground?: string;
     tabsBackground?: string;
     tabsActive?: string;
@@ -230,6 +232,8 @@ export const THEME_PALETTES: [ThemePalette, ...ThemePalette[]] = [
             borderSoft: "#eaebeb",
             input: "#8a8c8d",
             controlBorder: "#cdcfd1",
+            tableHead: "#f7f8f8",
+            navActive: "#e1ecf8",
             primary: "#026ecd",
             primaryForeground: "#ffffff",
             accent: "#cce3f6",
@@ -245,7 +249,8 @@ export const THEME_PALETTES: [ThemePalette, ...ThemePalette[]] = [
             faint: "#7f8182",
             border: "#1a1b1e",
             borderSoft: "#111214",
-            input: "#1e222c",
+            input: "#5b6070",
+            controlBorder: "#1e222c",
             inputBackground: "#0f0f14",
             primary: "#346bf1",
             primaryForeground: "#ffffff",

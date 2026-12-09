@@ -1182,7 +1182,7 @@ export function DataGrid<T>({
                             )}
                             {columnPicker && (
                                 <TableHead className="sticky top-0 right-0 z-[2] w-0 p-0">
-                                    <div className="absolute inset-y-0 right-0 flex w-9 items-center justify-center bg-secondary">
+                                    <div className="absolute inset-y-0 right-0 flex w-9 items-center justify-center bg-table-head">
                                         <ColumnPicker
                                             columns={pickerColumns}
                                             onToggle={toggleColumn}
