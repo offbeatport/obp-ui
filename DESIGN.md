@@ -79,9 +79,10 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      `controlBorder` softer, as Cobalt light does (`#cdcfd1`), because a button's label and icon identify it and WCAG
      1.4.11 asks 3:1 only of an edge that alone shows a control is there. Fields, selects, checkboxes and radios keep
      `--input`.
-     Cobalt dark is the one palette under the floor: its `input` is `#353945`, 1.7:1 on the card, the level of
-     GitHub's and Vercel's dark fields. At 3:1 (`#5b6070`) fields stood out as bright boxes beside panel and button
-     edges at 1.2:1, and the owner chose the calmer edge on 2026-12-10. Do not raise it to meet the floor.
+     Cobalt dark is the one palette under the floor: its `input` is `#1e222c`, 1.2:1 on the card, as it was before
+     2026-12-09. Raised to 3:1 (`#5b6070`) and then to 1.7:1 (`#353945`), fields read too bright beside panel and
+     button edges, and on 2026-12-10 the owner, who works in dark mode, asked for the original back. Do not raise it
+     to meet the floor, and do not change Cobalt dark's colours without the owner asking.
      `--table-head` fills a table's header row (default `--secondary`) and `--nav-active` the selected sidebar
      item (default `--accent`); Cobalt light sets both paler so the page reads lighter.
      `--input-background` is the fill behind those controls. It defaults to `--card`, and a palette
