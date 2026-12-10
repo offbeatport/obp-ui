@@ -230,7 +230,7 @@ export const THEME_PALETTES: [ThemePalette, ...ThemePalette[]] = [
             faint: "#676869",
             border: "#dfe0e1",
             borderSoft: "#eaebeb",
-            input: "#8a8c8d",
+            input: "#929495",
             controlBorder: "#cdcfd1",
             tableHead: "#f7f8f8",
             navActive: "#e1ecf8",
