@@ -70,7 +70,7 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      brand hue usually fails: X's `#1d9bf0` is 2.84:1 on white and Supabase's `#3ecf8e` is worse,
      so the brand palettes keep the real hue in dark mode - where the page is near-black and it
      clears 7:1 - and darken it for light. A logo colour is not a link colour.
-   - `--input` on `--card` and on `--background` **≥ 3:1** (min 3.05 across every palette). It is
+   - `--input` on `--card` and on `--background` **≥ 3:1** (min 3.05 across every palette but Cobalt dark). It is
      the edge of everything you operate - input, select, textarea, checkbox, radio, outline button,
      tab - and WCAG 1.4.11 asks 3:1 of it. Every palette sets it: `makePalette` derives it from the
      lightness ladder, `brandPalette` takes it as a literal. `--border` and `--border-soft` draw
@@ -79,6 +79,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      `controlBorder` softer, as Cobalt light does (`#cdcfd1`), because a button's label and icon identify it and WCAG
      1.4.11 asks 3:1 only of an edge that alone shows a control is there. Fields, selects, checkboxes and radios keep
      `--input`.
+     Cobalt dark is the one palette under the floor: its `input` is `#353945`, 1.7:1 on the card, the level of
+     GitHub's and Vercel's dark fields. At 3:1 (`#5b6070`) fields stood out as bright boxes beside panel and button
+     edges at 1.2:1, and the owner chose the calmer edge on 2026-12-10. Do not raise it to meet the floor.
      `--table-head` fills a table's header row (default `--secondary`) and `--nav-active` the selected sidebar
      item (default `--accent`); Cobalt light sets both paler so the page reads lighter.
      `--input-background` is the fill behind those controls. It defaults to `--card`, and a palette

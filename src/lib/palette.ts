@@ -249,7 +249,7 @@ export const THEME_PALETTES: [ThemePalette, ...ThemePalette[]] = [
             faint: "#7f8182",
             border: "#1a1b1e",
             borderSoft: "#111214",
-            input: "#5b6070",
+            input: "#353945",
             controlBorder: "#1e222c",
             inputBackground: "#0f0f14",
             primary: "#346bf1",
