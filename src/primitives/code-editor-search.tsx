@@ -119,7 +119,10 @@ function SearchBar({ view }: { view: EditorView }) {
                 >
                     <IconArrowDown />
                 </Button>
-                <span className="shrink-0 whitespace-nowrap text-sm text-muted-foreground tabular-nums" aria-live="polite">
+                <span
+                    className="shrink-0 whitespace-nowrap text-sm text-muted-foreground tabular-nums"
+                    aria-live="polite"
+                >
                     {countText(found, query.search)}
                 </span>
                 <span className="ml-auto flex shrink-0 items-center gap-1.5">
@@ -128,7 +131,10 @@ function SearchBar({ view }: { view: EditorView }) {
                         checked={query.caseSensitive}
                         onCheckedChange={(checked) => change({ caseSensitive: checked === true })}
                     />
-                    <label htmlFor={caseId} className="whitespace-nowrap text-sm text-muted-foreground">
+                    <label
+                        htmlFor={caseId}
+                        className="whitespace-nowrap text-sm text-muted-foreground"
+                    >
                         Match case
                     </label>
                 </span>
