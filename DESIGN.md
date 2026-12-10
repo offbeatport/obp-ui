@@ -433,7 +433,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
    - **No gradients, blur or glass.** No `bg-gradient-*`, no `backdrop-blur`, no `filter: blur()`
      in motion, no translucent `bg-*/80` over content. A gradient is legal only where it *is* the
      data: the colour picker's hue and saturation fields. One exception: filled and secondary buttons
-     carry a 1px top-lit edge (white, 35% light / 20% dark) that fades down the sides.
+     carry a 1px top-lit edge (white, 35% light / 20% dark) that fades down the sides, and `StatusDot`'s
+     comet draws its tail as a conic fade.
    - **Corners are small and square-ish.** 2px controls, 4px popovers, 6px cards (`--radius:
      0.25rem`). `rounded-full` only for things that are round by convention: switch, radio, a
      slider thumb, a status dot, an avatar. No pill badges, no pill tabs.
@@ -452,7 +453,7 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      item, the chosen option. Rails sit on the page colour behind a 1px border. Text on `--accent` takes
      `--accent-foreground`: a selected `TableRow` (and every `DataGrid` row) turns its `text-primary` links to
      it, because `--primary` on `--accent` is 3.4-3.9:1 (Cobalt and Instrument light, 2.8:1 Cobalt dark).
-   - **Motion is feedback, not show.** Overlays fade in ≤150ms; no zoom-in, no bounce, no sliding
+   - **Motion is feedback, not show.** Overlays fade in ≤150ms (a `StatusDot` changing state takes 300ms); no zoom-in, no bounce, no sliding
      pill, no hover lift, no `transition-all`. Buttons and links change state instantly
      (`base.css` zeroes their transitions). The checkbox is the one control that
      animates: its fill grows in over 100ms and its tick draws over 120ms, on inner elements so the button itself
@@ -478,24 +479,40 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
 
 Each has a `-soft` fill token for callouts and selected rows. Badges are outlined, not filled.
 
-**`StatusDot`** is the dot in "a dot plus text": a 12px SVG (`size="sm"` is 10px) drawn in one tone, `success`,
-`warning`, `destructive`, `info`, `neutral` or `muted` (`--faint`). Five states, one shape:
+**`StatusDot`** is the dot in "a dot plus text": the comet family, seven states that each have their own shape, so
+none depends on colour alone. Pass `state`; `tone` (`success`, `warning`, `destructive`, `info`, `neutral` or
+`muted`, which is `--faint`) only re-colours it, and each state has a default tone. Sizes: `md` 14px (default),
+`sm` 12px, `lg` 20px, `xl` 28px, `2xl` 40px for headers and cards; everything scales with the box.
 
-| state | prop | look |
+| state | default tone | look |
 |---|---|---|
-| done / settled | none | solid core (r 3.2) inside a soft track ring (r 4.5, 2.5px, the tone at 22%) |
-| in progress, no number | `active` | the done dot plus a ping: a ring that grows 1→2.6x and fades .55→0 every 2s |
-| in progress, known share | `progress` (0-100) | no core: an arc in the tone from 12 o'clock, round caps, over the track; with `active` too, a small centre dot pulses while the work runs |
-| queued | `waiting` | a dashed ring (2 / 2.1) in the full tone, no core |
-| off / not deployed | `tone="muted"` | a hollow 1.5px ring in `--faint`, no core, no track |
+| `working` (training, downloading, starting, scoring) | `info` | a comet orbiting a centre dot: a conic tail (clear 0-200°, the tone at 360°) masked to a band, one turn every 1.2s; the core is inset 33% |
+| `live` (serving) | `success` | the same comet, one turn every 3s |
+| `ready` | `success` | still: a ring at 35% (r 9, 3.2 on a 24 grid) round a solid dot (r 4.6) |
+| `queued` | `muted` | still: eight round dots on the ring (r 9, 2.4 wide, round caps), one at 12 o'clock, no core |
+| `paused` | `info` | the comet frozen at -60° with its core, in its own tone at 45% |
+| `failed` | `destructive` | still: a faint ring (35%, 2.4) round an exclamation mark |
+| `stopped` | `muted` | still: an empty 3px ring |
 
-The ping and the pulse run only under `prefers-reduced-motion: no-preference`; reduced motion shows the still dot.
-The arc itself never animates. No glow, no shadow, no gradient: the track is a `color-mix()` of the tone, not a blur. The dot
-is decorative (`aria-hidden`) because the words beside it say the status; pass `label` only when it stands
-alone, and with `progress` its spoken label gains the percent. Keep the words in `text-foreground`; the hue
-carries the status. Never pair it with a `Badge` for the same status. The core, arc and dashed ring clear WCAG 1.4.11's 3:1
-against the page and the card in every tone, both modes (Cobalt: min 5.18, `--faint` on the dark card; the arc
-over its own track min 3.94), so the shape reads without the colour.
+With a known share, `progress` (0-100) on `working` swaps the comet for a ring that fills from 12 o'clock over a 35%
+track, round caps, core still; the comet means the share is unknown. The old props still work and map onto states:
+`waiting` is `queued`, `progress` is `working`, `active` is `live` in `success` and `working` otherwise,
+`tone="muted"` alone is `stopped`, `tone="destructive"` alone is `failed`, any other tone alone is `ready`.
+
+Motion is feedback for a change of state, nothing else: only Working and Live turn, and only two changes animate,
+both 300ms: Queued to Working fades the dots into the comet, Working to Ready lets the comet finish its turn and fade
+into Ready's dot. Under `prefers-reduced-motion` the comet is a still arc (Working's head at 12 o'clock, Live's at 6)
+and state changes are instant. The comet's tail is the one gradient the kit draws for status, and only because the
+fade *is* the motion's direction.
+
+Every dot carries the kit `Tooltip`: the state (or `label`), the percent, how long it has been so (`since`, a date)
+and `detail`: "Training 40% · 4 min", "Failed · 2 min ago: out of memory" (ongoing states give a duration, settled
+ones "ago"). `statusDotTip()` builds the same string. The dot is decorative (`aria-hidden`) because the words beside
+it say the status; pass `label` only when it stands alone, which gives it `role="img"` and an `aria-label`, with the
+percent when there is one. Keep the words in `text-foreground`; the hue carries the status. Never pair it with a
+`Badge` for the same status. The muted states clear WCAG 1.4.11's 3:1 against the page and the card in every palette,
+both modes: `--faint` is at least 4.22:1, and Queued's dots are 2.4 wide rather than the prototype's 2.2 so a 14px
+dot still renders above 4:1 on Default light and dark once anti-aliased.
 
 ## 2. Shared vocabulary - vary it freely
 

@@ -69,6 +69,10 @@
 @utility shadow-e2 {
     box-shadow: var(--shadow-e2);
 }
+@utility status-comet {
+    background: conic-gradient(from 0deg, transparent 0deg 200deg, var(--paint) 360deg);
+    mask: radial-gradient(circle, transparent 50%, #000 58%);
+}
 @utility button-edge {
     &::before {
         content: "";

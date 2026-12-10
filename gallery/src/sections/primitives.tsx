@@ -79,7 +79,8 @@ import {
     Separator,
     Skeleton,
     StatusDot,
-    type StatusDotTone,
+    type StatusDotSize,
+    type StatusDotState,
     Switch,
     Table,
     TableBody,
@@ -103,7 +104,7 @@ import {
     readableOn,
 } from "obp-ui";
 import { useToast } from "obp-ui";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Api, Cell, Note, Row, Spec } from "../kit";
 import { ChipInputDemo } from "./chip-input-demo";
 import { CodeBlockDemo } from "./code-block-demo";
@@ -212,14 +213,51 @@ const BADGE_VARIANTS = [
     "accent",
 ] as const;
 
-const STATUS_DOT_TONES: StatusDotTone[] = [
-    "success",
-    "warning",
-    "destructive",
-    "info",
-    "neutral",
-    "muted",
+const STATUS_DOT_SIZES: StatusDotSize[] = ["md", "lg", "xl", "2xl"];
+
+const MINUTE = 60_000;
+
+const STATUS_DOT_STATES: {
+    state: StatusDotState;
+    text: string;
+    since: Date;
+    detail?: string;
+}[] = [
+    { state: "working", text: "Training v2", since: new Date(Date.now() - 4 * MINUTE) },
+    { state: "live", text: "Deployed v1 on local", since: new Date(Date.now() - 190 * MINUTE) },
+    { state: "ready", text: "v1 ready", since: new Date(Date.now() - 30 * MINUTE) },
+    { state: "queued", text: "Waiting for a GPU", since: new Date(Date.now() - 2 * MINUTE) },
+    { state: "paused", text: "Training paused", since: new Date(Date.now() - 12 * MINUTE) },
+    {
+        state: "failed",
+        text: "Failed: out of memory",
+        since: new Date(Date.now() - 2 * MINUTE),
+        detail: "out of memory",
+    },
+    { state: "stopped", text: "Not deployed", since: new Date(Date.now() - 3 * 1440 * MINUTE) },
 ];
+
+const TRANSITION_STEPS: StatusDotState[] = ["queued", "working", "ready"];
+
+function StatusDotTransitionDemo() {
+    const [step, setStep] = useState(0);
+    const state = TRANSITION_STEPS[step];
+    return (
+        <>
+            <span className="inline-flex items-center gap-2 text-base">
+                <StatusDot state={state} size="lg" />
+                {state}
+            </span>
+            <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setStep((step + 1) % TRANSITION_STEPS.length)}
+            >
+                Next state
+            </Button>
+        </>
+    );
+}
 
 const ROWS = [
     { slice: "landing-page", state: "shipped", cost: "$0.71" },
@@ -330,39 +368,44 @@ export function PrimitivesSection() {
 
             <Spec
                 name="StatusDot"
-                note="Status is a dot plus text: done, active (ping), progress (arc), waiting (dashed), muted (hollow)."
+                note="Status is a dot plus text. Seven states, each its own shape: only Working and Live move, and only state changes animate. Hover a dot for its tooltip."
             >
-                <Row>
-                    {STATUS_DOT_TONES.map((tone) => (
-                        <span key={tone} className="inline-flex items-center gap-1.5 text-base">
-                            <StatusDot tone={tone} />
-                            {tone}
-                        </span>
+                <div className="grid grid-cols-[6rem_auto_1fr] items-center gap-x-6 gap-y-4 text-base">
+                    {STATUS_DOT_STATES.map(({ state, text, since, detail }) => (
+                        <Fragment key={state}>
+                            <span className="text-muted-foreground">{state}</span>
+                            <span className="inline-flex items-center gap-5">
+                                {STATUS_DOT_SIZES.map((size) => (
+                                    <StatusDot
+                                        key={size}
+                                        state={state}
+                                        size={size}
+                                        since={since}
+                                        detail={detail}
+                                    />
+                                ))}
+                            </span>
+                            <span className="inline-flex items-center gap-2">
+                                <StatusDot state={state} since={since} detail={detail} />
+                                {text}
+                            </span>
+                        </Fragment>
                     ))}
-                </Row>
-                <Row className="mt-4">
-                    {STATUS_DOT_TONES.map((tone) => (
-                        <span key={tone} className="inline-flex items-center gap-1.5 text-base">
-                            <StatusDot tone={tone} active />
-                            {`${tone}, active`}
-                        </span>
-                    ))}
-                </Row>
-                <Row className="mt-4">
+                </div>
+                <Row className="mt-6">
                     {[0, 12, 37, 64, 100].map((value) => (
-                        <span key={value} className="inline-flex items-center gap-1.5 text-base">
-                            <StatusDot tone="info" progress={value} />
+                        <span key={value} className="inline-flex items-center gap-2 text-base">
+                            <StatusDot state="working" progress={value} label="Training" />
                             <span className="tabular-nums">{`Training ${value}%`}</span>
                         </span>
                     ))}
-                    <span className="inline-flex items-center gap-1.5 text-base">
-                        <StatusDot tone="neutral" waiting />
-                        Queued
+                    <span className="inline-flex items-center gap-2 text-base">
+                        <StatusDot state="paused" tone="warning" />
+                        Paused, warning tone
                     </span>
-                    <span className="inline-flex items-center gap-1.5 text-base">
-                        <StatusDot tone="success" size="sm" />
-                        sm
-                    </span>
+                </Row>
+                <Row className="mt-4">
+                    <StatusDotTransitionDemo />
                 </Row>
             </Spec>
 
