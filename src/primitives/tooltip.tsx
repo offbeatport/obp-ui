@@ -17,6 +17,11 @@ const TooltipDelayContext = React.createContext<number | undefined>(undefined);
 const TooltipDisableHoverableContext = React.createContext<boolean | undefined>(undefined);
 const TooltipSkipDelayContext = React.createContext<number | undefined>(undefined);
 const TooltipCloseDelayContext = React.createContext<number | undefined>(undefined);
+const InsideTooltipTriggerContext = React.createContext(false);
+
+function useInsideTooltipTrigger(): boolean {
+    return React.useContext(InsideTooltipTriggerContext);
+}
 
 type TooltipProviderProps = Omit<
     React.ComponentProps<typeof TooltipPrimitive.Provider>,
@@ -105,12 +110,14 @@ function TooltipTrigger({ asChild = false, children, ...props }: TooltipTriggerP
     }
 
     return (
-        <TooltipPrimitive.Trigger
-            data-slot="tooltip-trigger"
-            delay={delay}
-            {...props}
-            {...asChildProps(asChild, children)}
-        />
+        <InsideTooltipTriggerContext.Provider value={true}>
+            <TooltipPrimitive.Trigger
+                data-slot="tooltip-trigger"
+                delay={delay}
+                {...props}
+                {...asChildProps(asChild, children)}
+            />
+        </InsideTooltipTriggerContext.Provider>
     );
 }
 
@@ -201,4 +208,4 @@ function TooltipContent({
     );
 }
 
-export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider };
+export { Tooltip, TooltipTrigger, TooltipContent, TooltipProvider, useInsideTooltipTrigger };

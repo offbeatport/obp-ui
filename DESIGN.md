@@ -507,7 +507,8 @@ fade *is* the motion's direction.
 
 Every dot carries the kit `Tooltip`: the state (or `label`), the percent, how long it has been so (`since`, a date)
 and `detail`: "Training 40% · 4 min", "Failed · 2 min ago: out of memory" (ongoing states give a duration, settled
-ones "ago"). `statusDotTip()` builds the same string. The dot is decorative (`aria-hidden`) because the words beside
+ones "ago"). `statusDotTip()` builds the same string. Inside another `TooltipTrigger` (a `Tip` round the
+status words, say) the dot drops its own tooltip so two never open at once; put what it would say in the outer one. The dot is decorative (`aria-hidden`) because the words beside
 it say the status; pass `label` only when it stands alone, which gives it `role="img"` and an `aria-label`, with the
 percent when there is one. Keep the words in `text-foreground`; the hue carries the status. Never pair it with a
 `Badge` for the same status. The muted states clear WCAG 1.4.11's 3:1 against the page and the card in every palette,

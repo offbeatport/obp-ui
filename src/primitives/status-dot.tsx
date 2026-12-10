@@ -1,7 +1,7 @@
 import * as React from "react";
 
 import { cn } from "../lib/cn";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
+import { Tooltip, TooltipContent, TooltipTrigger, useInsideTooltipTrigger } from "./tooltip";
 
 export type StatusDotTone = "success" | "warning" | "destructive" | "info" | "neutral" | "muted";
 
@@ -333,41 +333,36 @@ function StatusDot({
     const spoken = spokenLabel(label, percent);
     const from = usePreviousState(state);
     const outgoing = from === "working" ? SETTLE : FADE_OUT;
+    const insideTip = useInsideTooltipTrigger();
+    const dot = (
+        <span
+            data-slot="status-dot"
+            data-state={state}
+            data-tone={tone}
+            data-progress={percent ?? undefined}
+            role={spoken ? "img" : undefined}
+            aria-label={spoken}
+            aria-hidden={spoken ? undefined : true}
+            className={cn("relative inline-block shrink-0", SIZE[size], TONE[tone], className)}
+            {...props}
+        >
+            {from && (
+                <Glyph key={`from-${from}`} state={from} progress={null} className={outgoing} />
+            )}
+            <Glyph
+                key={state}
+                state={state}
+                progress={percent}
+                className={from ? FADE_IN : undefined}
+            />
+        </span>
+    );
+    if (insideTip) {
+        return dot;
+    }
     return (
         <Tooltip>
-            <TooltipTrigger asChild>
-                <span
-                    data-slot="status-dot"
-                    data-state={state}
-                    data-tone={tone}
-                    data-progress={percent ?? undefined}
-                    role={spoken ? "img" : undefined}
-                    aria-label={spoken}
-                    aria-hidden={spoken ? undefined : true}
-                    className={cn(
-                        "relative inline-block shrink-0",
-                        SIZE[size],
-                        TONE[tone],
-                        className,
-                    )}
-                    {...props}
-                >
-                    {from && (
-                        <Glyph
-                            key={`from-${from}`}
-                            state={from}
-                            progress={null}
-                            className={outgoing}
-                        />
-                    )}
-                    <Glyph
-                        key={state}
-                        state={state}
-                        progress={percent}
-                        className={from ? FADE_IN : undefined}
-                    />
-                </span>
-            </TooltipTrigger>
+            <TooltipTrigger asChild>{dot}</TooltipTrigger>
             <TooltipContent>
                 <StatusDotTipText
                     state={state}
