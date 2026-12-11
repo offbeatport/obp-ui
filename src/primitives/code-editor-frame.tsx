@@ -49,6 +49,8 @@ const EDITOR_LINES = { min: 3, max: 16 };
 
 const FOOTER_HEIGHT = "2rem";
 
+const TOOLBOX_HEIGHT = "3rem";
+
 function editorFrame(className?: string, fill = false) {
     return cn(
         "flex w-full min-w-0 flex-col rounded-md border border-input bg-input-background font-mono text-lg text-foreground md:text-base",
@@ -99,4 +101,5 @@ export {
     editorFrame,
     FOOTER_HEIGHT,
     linesHeight,
+    TOOLBOX_HEIGHT,
 };
