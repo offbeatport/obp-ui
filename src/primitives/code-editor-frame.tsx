@@ -1,4 +1,4 @@
-import type { Ref } from "react";
+import type { ReactNode, Ref } from "react";
 
 import { cn } from "../lib/cn";
 
@@ -39,6 +39,7 @@ type CodeEditorProps = {
     "aria-labelledby"?: string;
     "aria-describedby"?: string;
     "aria-invalid"?: boolean;
+    actions?: ReactNode;
     ref?: Ref<CodeEditorHandle>;
 };
 

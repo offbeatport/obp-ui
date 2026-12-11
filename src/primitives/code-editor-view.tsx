@@ -36,7 +36,14 @@ import {
     placeholder as placeholderText,
     rectangularSelection,
 } from "@codemirror/view";
-import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
+import {
+    type ReactNode,
+    useCallback,
+    useEffect,
+    useImperativeHandle,
+    useRef,
+    useState,
+} from "react";
 import { kitSearchPanel } from "./code-editor-search";
 
 import { Button } from "./button";
@@ -293,10 +300,12 @@ function EditorFooter({
     error,
     running,
     onFormat,
+    actions,
 }: {
     error: string | null;
     running: boolean;
-    onFormat: () => void;
+    onFormat: (() => void) | null;
+    actions: ReactNode;
 }) {
     return (
         <div
@@ -309,17 +318,22 @@ function EditorFooter({
             >
                 {error ? `Could not format: ${error}` : ""}
             </output>
-            <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={running}
-                onMouseDown={(event) => event.preventDefault()}
-                onClick={onFormat}
-            >
-                Format
-                <Kbd>{formatKeys()}</Kbd>
-            </Button>
+            <div className="flex shrink-0 items-center gap-2">
+                {onFormat && (
+                    <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        disabled={running}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onClick={onFormat}
+                    >
+                        Format
+                        <Kbd>{formatKeys()}</Kbd>
+                    </Button>
+                )}
+                {actions}
+            </div>
         </div>
     );
 }
@@ -352,6 +366,7 @@ function CodeEditorView(props: CodeEditorViewProps) {
         placeholder = "",
         starter = "",
         formatter,
+        actions,
         className,
         slot,
         language,
@@ -607,7 +622,8 @@ function CodeEditorView(props: CodeEditorViewProps) {
         forceLinting(current);
     }, [diagnosticsKey]);
 
-    const footer = Boolean(formatter) && !readOnly;
+    const formats = Boolean(formatter) && !readOnly;
+    const footer = formats || Boolean(actions);
     return (
         <div
             data-slot={slot}
@@ -619,7 +635,8 @@ function CodeEditorView(props: CodeEditorViewProps) {
                 <EditorFooter
                     error={formatError}
                     running={formatting}
-                    onFormat={() => void format()}
+                    onFormat={formats ? () => void format() : null}
+                    actions={actions}
                 />
             )}
         </div>
