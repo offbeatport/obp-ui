@@ -4,7 +4,13 @@ import type { ReactNode } from "react";
 import { cn } from "../lib/cn";
 import { Tooltip, TooltipContent, TooltipTrigger } from "../primitives/tooltip";
 
-export type SegTab = { key: string; label: string; badge?: string | number; tip?: ReactNode };
+export type SegTab = {
+    key: string;
+    label: string;
+    icon?: ReactNode;
+    badge?: string | number;
+    tip?: ReactNode;
+};
 
 function withTip(tip: ReactNode, key: string, button: ReactNode) {
     if (!tip) {
@@ -49,6 +55,11 @@ export function SegmentedTabs({
                                 : "border-transparent text-muted-foreground hover:text-foreground",
                         )}
                     >
+                        {t.icon && (
+                            <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">
+                                {t.icon}
+                            </span>
+                        )}
                         {t.label}
                         {t.badge != null && (
                             <span className="font-mono text-sm text-approval tabular-nums">
