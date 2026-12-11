@@ -213,7 +213,7 @@ const BADGE_VARIANTS = [
     "accent",
 ] as const;
 
-const STATUS_DOT_SIZES: StatusDotSize[] = ["md", "lg", "xl", "2xl"];
+const STATUS_DOT_SIZES: StatusDotSize[] = ["sm", "md", "lg", "xl", "2xl"];
 
 const MINUTE = 60_000;
 

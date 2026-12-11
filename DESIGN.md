@@ -485,17 +485,21 @@ Each has a `-soft` fill token for callouts and selected rows. Badges are outline
 
 **`StatusDot`** is the dot in "a dot plus text": the comet family, seven states that each have their own shape, so
 none depends on colour alone. Pass `state`; `tone` (`success`, `warning`, `destructive`, `info`, `neutral` or
-`muted`, which is `--faint`) only re-colours it, and each state has a default tone. Sizes: `md` 14px (default),
-`sm` 12px, `lg` 20px, `xl` 28px, `2xl` 40px for headers and cards; everything scales with the box.
+`muted`, which is `--faint`) only re-colours it, and each state has a default tone. Sizes: `md` 16px (default,
+beside body text), `sm` 14px (beside secondary text), `lg` 20px, `xl` 28px, `2xl` 40px for headers and cards.
+`sm` and `md` draw a heavier version of every shape, so a dot in a list reads at a glance: a thicker ring (r 8.6), a
+bigger core (inset 30%), a comet tail that starts at 75°, six Queued dots, bolder strokes. The table gives the fine
+version, drawn from 20px up. The owner chose the heavier small sizes on 2026-12-11, after 14px fine dots were hard
+to see.
 
 | state | default tone | look |
 |---|---|---|
 | `working` (training, downloading, starting, scoring) | `info` | a comet orbiting a centre dot: a conic tail (clear 0-200°, the tone at 360°) masked to a band, one turn every 1.2s; the core is inset 33% |
 | `live` (serving) | `success` | the same comet, one turn every 3s |
 | `ready` | `success` | still: a ring at 35% (r 9, 3.2 on a 24 grid) round a solid dot (r 4.6) |
-| `queued` | `muted` | still: eight round dots on the ring (r 9, 2.4 wide, round caps), one at 12 o'clock, no core |
+| `queued` | `muted` | eight round dots on the ring (r 9, 2.4 wide, round caps), no core, the ring turning once every 9s |
 | `paused` | `info` | the comet frozen at -60° with its core, in its own tone at 45% |
-| `failed` | `destructive` | still: a faint ring (35%, 2.4) round an exclamation mark |
+| `failed` | `destructive` | still: a ring at full strength (r 8.9, 2.2) round an exclamation mark |
 | `stopped` | `muted` | still: an empty 3px ring |
 
 With a known share, `progress` (0-100) on `working` swaps the comet for a ring that fills from 12 o'clock over a 35%
@@ -503,10 +507,10 @@ track, round caps, core still; the comet means the share is unknown. The old pro
 `waiting` is `queued`, `progress` is `working`, `active` is `live` in `success` and `working` otherwise,
 `tone="muted"` alone is `stopped`, `tone="destructive"` alone is `failed`, any other tone alone is `ready`.
 
-Motion is feedback for a change of state, nothing else: only Working and Live turn, and only two changes animate,
-both 300ms: Queued to Working fades the dots into the comet, Working to Ready lets the comet finish its turn and fade
-into Ready's dot. Under `prefers-reduced-motion` the comet is a still arc (Working's head at 12 o'clock, Live's at 6)
-and state changes are instant. The comet's tail is the one gradient the kit draws for status, and only because the
+Motion says something is going on or has changed, nothing else: Working and Live turn, Queued's ring of dots turns
+slowly so waiting reads as alive (the owner's choice on 2026-12-11), and only two changes animate, both 300ms: Queued to Working fades the dots into the comet, Working to Ready lets the comet finish its turn and fade
+into Ready's dot. Under `prefers-reduced-motion` the comet is a still arc (Working's head at 12 o'clock, Live's at 6),
+Queued's dots stand still and state changes are instant. The comet's tail is the one gradient the kit draws for status, and only because the
 fade *is* the motion's direction.
 
 Every dot carries the kit `Tooltip`: the state (or `label`), the percent, how long it has been so (`since`, a date)
@@ -516,8 +520,12 @@ status words, say) the dot drops its own tooltip so two never open at once; put 
 it say the status; pass `label` only when it stands alone, which gives it `role="img"` and an `aria-label`, with the
 percent when there is one. Keep the words in `text-foreground`; the hue carries the status. Never pair it with a
 `Badge` for the same status. The muted states clear WCAG 1.4.11's 3:1 against the page and the card in every palette,
-both modes: `--faint` is at least 4.22:1, and Queued's dots are 2.4 wide rather than the prototype's 2.2 so a 14px
-dot still renders above 4:1 on Default light and dark once anti-aliased.
+both modes: `--faint` is at least 4.22:1, and Queued's dots are 2.4 wide from 20px up and 3.6 wide in the heavier
+small sizes, so they render above 4:1 on Default light and dark once anti-aliased.
+
+The dot centres on its line of text in every layout: in a row that centres its items, in one that aligns baselines,
+and inline in a sentence. An empty `::before` 0.68em tall gives it a baseline 0.34em under its centre, where the
+middle of a capital letter is. Never nudge a dot with a translate or a margin.
 
 ## 2. Shared vocabulary - vary it freely
 

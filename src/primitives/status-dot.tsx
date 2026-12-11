@@ -48,17 +48,72 @@ const STATE_WORD: Record<StatusDotState, string> = {
 const ONGOING: ReadonlySet<StatusDotState> = new Set(["working", "live", "queued", "paused"]);
 
 const SIZE: Record<StatusDotSize, string> = {
-    sm: "size-3",
-    md: "size-3.5",
+    sm: "size-3.5",
+    md: "size-4",
     lg: "size-5",
     xl: "size-7",
     "2xl": "size-10",
 };
 
+type Shape = {
+    ring: number;
+    track: number;
+    trackFade: string;
+    readyDot: number;
+    progressCore: number;
+    queuedDots: number;
+    queuedStroke: number;
+    failedStroke: number;
+    bangStroke: number;
+    bangDot: number;
+    stoppedStroke: number;
+    comet: string;
+    core: string;
+};
+
+const FINE: Shape = {
+    ring: 9,
+    track: 3.2,
+    trackFade: "opacity-35",
+    readyDot: 4.6,
+    progressCore: 4.1,
+    queuedDots: 8,
+    queuedStroke: 2.4,
+    failedStroke: 2.2,
+    bangStroke: 2.6,
+    bangDot: 1.5,
+    stoppedStroke: 3,
+    comet: "status-comet",
+    core: "inset-[33%]",
+};
+
+const HEAVY: Shape = {
+    ring: 8.6,
+    track: 4.2,
+    trackFade: "opacity-40",
+    readyDot: 5.2,
+    progressCore: 4.6,
+    queuedDots: 6,
+    queuedStroke: 3.6,
+    failedStroke: 2.8,
+    bangStroke: 3.2,
+    bangDot: 1.8,
+    stoppedStroke: 4,
+    comet: "status-comet-heavy",
+    core: "inset-[30%]",
+};
+
+const SHAPE: Record<StatusDotSize, Shape> = {
+    sm: HEAVY,
+    md: HEAVY,
+    lg: FINE,
+    xl: FINE,
+    "2xl": FINE,
+};
+
 const SETTLE_MS = 300;
-const RING = 9;
-const CIRCUMFERENCE = 2 * Math.PI * RING;
-const QUEUED_GAP = CIRCUMFERENCE / 8;
+const FAILED_RING = 8.9;
+const TEXT_LINE = "before:h-[0.68em] before:w-0 before:shrink-0 before:content-['']";
 const LAYER = "absolute inset-0 size-full";
 const FADE_IN = "motion-safe:animate-[status-dot-in_300ms_ease-out_both]";
 const FADE_OUT = "motion-reduce:hidden motion-safe:animate-[status-dot-out_300ms_ease-in_both]";
@@ -189,7 +244,11 @@ function usePreviousState(state: StatusDotState): StatusDotState | null {
     return from;
 }
 
-function Comet({ state, className }: { state: "working" | "live" | "paused"; className?: string }) {
+function Comet({
+    state,
+    shape,
+    className,
+}: { state: "working" | "live" | "paused"; shape: Shape; className?: string }) {
     const paint =
         state === "paused"
             ? "[--paint:color-mix(in_srgb,var(--tone)_45%,transparent)]"
@@ -199,7 +258,8 @@ function Comet({ state, className }: { state: "working" | "live" | "paused"; cla
             <span
                 data-comet={state}
                 className={cn(
-                    "status-comet absolute inset-0 rounded-full",
+                    shape.comet,
+                    "absolute inset-0 rounded-full",
                     state === "paused" && "-rotate-60",
                     state === "live" && "rotate-180",
                     state === "working" &&
@@ -208,7 +268,7 @@ function Comet({ state, className }: { state: "working" | "live" | "paused"; cla
                         "motion-safe:animate-[status-comet-spin_3s_linear_infinite]",
                 )}
             />
-            <span className="absolute inset-[33%] rounded-full bg-[var(--paint)]" />
+            <span className={cn("absolute rounded-full bg-[var(--paint)]", shape.core)} />
         </span>
     );
 }
@@ -216,57 +276,65 @@ function Comet({ state, className }: { state: "working" | "live" | "paused"; cla
 function Glyph({
     state,
     progress,
+    shape,
     className,
-}: { state: StatusDotState; progress: number | null; className?: string }) {
+}: { state: StatusDotState; progress: number | null; shape: Shape; className?: string }) {
     if (state === "working" && progress !== null) {
+        const around = 2 * Math.PI * shape.ring;
         return (
             <svg viewBox="0 0 24 24" className={cn(LAYER, className)} aria-hidden="true">
                 <circle
                     cx="12"
                     cy="12"
-                    r={RING}
-                    strokeWidth="3.2"
-                    className="fill-none stroke-[var(--tone)] opacity-35"
+                    r={shape.ring}
+                    strokeWidth={shape.track}
+                    className={cn("fill-none stroke-[var(--tone)]", shape.trackFade)}
                 />
                 {progress > 0 && (
                     <circle
                         cx="12"
                         cy="12"
-                        r={RING}
-                        strokeWidth="3.2"
+                        r={shape.ring}
+                        strokeWidth={shape.track}
                         strokeLinecap="round"
-                        strokeDasharray={`${(CIRCUMFERENCE * progress) / 100} ${CIRCUMFERENCE}`}
+                        strokeDasharray={`${(around * progress) / 100} ${around}`}
                         transform="rotate(-90 12 12)"
                         className="fill-none stroke-[var(--tone)]"
                     />
                 )}
-                <circle cx="12" cy="12" r="4.1" className="fill-[var(--tone)]" />
+                <circle cx="12" cy="12" r={shape.progressCore} className="fill-[var(--tone)]" />
             </svg>
         );
     }
     if (state === "working" || state === "live" || state === "paused") {
-        return <Comet state={state} className={className} />;
+        return <Comet state={state} shape={shape} className={className} />;
     }
     return (
         <svg viewBox="0 0 24 24" className={cn(LAYER, className)} aria-hidden="true">
-            <StillMark state={state} />
+            <StillMark state={state} shape={shape} />
         </svg>
     );
 }
 
-function StillMark({ state }: { state: "ready" | "queued" | "failed" | "stopped" }) {
+function StillMark({
+    state,
+    shape,
+}: { state: "ready" | "queued" | "failed" | "stopped"; shape: Shape }) {
     if (state === "queued") {
+        const gap = (2 * Math.PI * shape.ring) / shape.queuedDots;
         return (
-            <circle
-                cx="12"
-                cy="12"
-                r={RING}
-                strokeWidth="2.4"
-                strokeLinecap="round"
-                strokeDasharray={`0.01 ${QUEUED_GAP - 0.01}`}
-                transform="rotate(-90 12 12)"
-                className="fill-none stroke-[var(--tone)]"
-            />
+            <g className="origin-[12px_12px] motion-safe:animate-[status-comet-spin_9s_linear_infinite]">
+                <circle
+                    cx="12"
+                    cy="12"
+                    r={shape.ring}
+                    strokeWidth={shape.queuedStroke}
+                    strokeLinecap="round"
+                    strokeDasharray={`0.01 ${gap - 0.01}`}
+                    transform="rotate(-90 12 12)"
+                    className="fill-none stroke-[var(--tone)]"
+                />
+            </g>
         );
     }
     if (state === "failed") {
@@ -275,17 +343,17 @@ function StillMark({ state }: { state: "ready" | "queued" | "failed" | "stopped"
                 <circle
                     cx="12"
                     cy="12"
-                    r={RING}
-                    strokeWidth="2.4"
-                    className="fill-none stroke-[var(--tone)] opacity-35"
+                    r={FAILED_RING}
+                    strokeWidth={shape.failedStroke}
+                    className="fill-none stroke-[var(--tone)]"
                 />
                 <path
-                    d="M12 7.2v6"
-                    strokeWidth="2.8"
+                    d="M12 7v6"
+                    strokeWidth={shape.bangStroke}
                     strokeLinecap="round"
                     className="fill-none stroke-[var(--tone)]"
                 />
-                <circle cx="12" cy="16.6" r="1.6" className="fill-[var(--tone)]" />
+                <circle cx="12" cy="16.8" r={shape.bangDot} className="fill-[var(--tone)]" />
             </>
         );
     }
@@ -294,8 +362,8 @@ function StillMark({ state }: { state: "ready" | "queued" | "failed" | "stopped"
             <circle
                 cx="12"
                 cy="12"
-                r={RING}
-                strokeWidth="3"
+                r={shape.ring}
+                strokeWidth={shape.stoppedStroke}
                 className="fill-none stroke-[var(--tone)]"
             />
         );
@@ -305,11 +373,11 @@ function StillMark({ state }: { state: "ready" | "queued" | "failed" | "stopped"
             <circle
                 cx="12"
                 cy="12"
-                r={RING}
-                strokeWidth="3.2"
-                className="fill-none stroke-[var(--tone)] opacity-35"
+                r={shape.ring}
+                strokeWidth={shape.track}
+                className={cn("fill-none stroke-[var(--tone)]", shape.trackFade)}
             />
-            <circle cx="12" cy="12" r="4.6" className="fill-[var(--tone)]" />
+            <circle cx="12" cy="12" r={shape.readyDot} className="fill-[var(--tone)]" />
         </>
     );
 }
@@ -334,6 +402,7 @@ function StatusDot({
     const from = usePreviousState(state);
     const outgoing = from === "working" ? SETTLE : FADE_OUT;
     const insideTip = useInsideTooltipTrigger();
+    const shape = SHAPE[size];
     const dot = (
         <span
             data-slot="status-dot"
@@ -343,16 +412,29 @@ function StatusDot({
             role={spoken ? "img" : undefined}
             aria-label={spoken}
             aria-hidden={spoken ? undefined : true}
-            className={cn("relative inline-block shrink-0", SIZE[size], TONE[tone], className)}
+            className={cn(
+                "relative inline-flex shrink-0 items-center",
+                TEXT_LINE,
+                SIZE[size],
+                TONE[tone],
+                className,
+            )}
             {...props}
         >
             {from && (
-                <Glyph key={`from-${from}`} state={from} progress={null} className={outgoing} />
+                <Glyph
+                    key={`from-${from}`}
+                    state={from}
+                    progress={null}
+                    shape={shape}
+                    className={outgoing}
+                />
             )}
             <Glyph
                 key={state}
                 state={state}
                 progress={percent}
+                shape={shape}
                 className={from ? FADE_IN : undefined}
             />
         </span>

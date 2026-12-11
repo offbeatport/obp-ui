@@ -73,6 +73,15 @@
     background: conic-gradient(from 0deg, transparent 0deg 200deg, var(--paint) 360deg);
     mask: radial-gradient(circle, transparent 50%, #000 58%);
 }
+@utility status-comet-heavy {
+    background: conic-gradient(
+        from 0deg,
+        transparent 0deg 75deg,
+        color-mix(in srgb, var(--paint) 20%, transparent) 75deg,
+        var(--paint) 360deg
+    );
+    mask: radial-gradient(circle, transparent 44%, #000 48%);
+}
 @utility button-edge {
     &::before {
         content: "";
