@@ -375,13 +375,12 @@ function EditorToolbox({
             className="flex shrink-0 items-center gap-2 border-t border-border bg-background px-3 font-sans"
             style={{ height: TOOLBOX_HEIGHT }}
         >
-            {actions}
-            <output
-                title={error ?? undefined}
-                className="min-w-0 flex-1 truncate text-right text-sm text-destructive"
-            >
-                {error ? `Could not format: ${error}` : ""}
-            </output>
+            <div className="flex min-w-0 flex-1 items-center gap-2">{actions}</div>
+            {error && (
+                <output title={error} className="max-w-48 truncate text-sm text-destructive">
+                    Could not format: {error}
+                </output>
+            )}
             {onFormat && <FormatButton running={running} compact onFormat={onFormat} />}
         </div>
     );

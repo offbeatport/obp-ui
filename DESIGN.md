@@ -205,8 +205,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      hover over the name show up to three sample values. Cmd/Ctrl+Enter runs the selection when there is one, else
      everything. A footer under the text holds Format (also Shift+Alt+F; sql-formatter's DuckDB dialect, loaded on
      first use, the cursor kept on its token) and a parse error until the next edit. `actions` turns the footer into a
-     48px toolbox on the page background: the caller's controls (Run, a run-as-you-type switch) at its left, the parse
-     error in the middle and Format at its right, its shortcut in a tooltip. `starter` is a snippet shown in an
+     48px toolbox on the page background: the caller's controls fill it from the left (Run, a run-as-you-type switch,
+     then a spacer and menus such as Sources and Examples), and a parse error and Format sit at its right end, Format's
+     shortcut in a tooltip. `starter` is a snippet shown in an
      empty editor beside a Tab key, which inserts it. `completions` lists functions and keywords (`{ label, kind, signature,
      description }`): the signature and description show beside the completion list, a function inserts `name()` with the
      cursor inside, and the app owns the list (minibrain's DuckDB functions live in minibrain). `fill` makes the editor take its parent's height (a
