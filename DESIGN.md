@@ -449,7 +449,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      `SegmentedTabs` back to 32px (`TabNav`, `TabsList`) or 34px (`SegmentedTabs`) for a dense toolbar or
      a chart header. `TabbedSearchList` keeps its 40px row. A `SegmentedTabs` segment whose label needs
      explaining takes `tip`, a `Tooltip` on that segment alone, and one that a picture helps takes `icon`, a
-     16px Tabler icon before its label (give every segment one or none).
+     16px Tabler icon before its label (give every segment one or none). `fill` spreads the segments evenly
+     across the parent's width, for a mode switch that heads a column.
    - **Status is coloured text in a 1px outline**, or a dot plus text - not a pastel pill. `-soft`
      fills are for callouts and selected rows. The dot is always `StatusDot`, never a hand-rolled
      `rounded-full` span, so one change restyles every product.
