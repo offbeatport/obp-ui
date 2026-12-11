@@ -369,6 +369,9 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      inside it never flashes either. A `Busy` with no label only delays and marks a region that sits inside a
      labelled one. Never a "Loading…" line, a spinner on its own or an empty panel; a button that is working takes
      `loading` instead.
+   - **One action with options is a `SplitButton`.** The button does the action (Run); the chevron joined to its right
+     opens a menu of settings for it, such as a `DropdownMenuCheckboxItem` for Auto-run. `menuLabel` names the chevron
+     for screen readers, and `tip` puts the shortcut in a tooltip on the button.
    - **Actions on a row of a hand-built list are `RowActions` of `RowAction`s.** A settings list of connections,
      keys or routes puts Test, Edit and Delete at the row's right end as ghost icon buttons (`size="icon-sm"`, a
      Tabler icon, the name in `aria-label` and in a `Tooltip`), hidden until the row (`group/row`) is hovered or

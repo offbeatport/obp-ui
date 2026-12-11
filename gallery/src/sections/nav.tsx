@@ -1,11 +1,13 @@
-import { IconCode, IconWand } from "@tabler/icons-react";
+import { IconCode, IconPlayerPlay, IconWand } from "@tabler/icons-react";
 import {
+    DropdownMenuCheckboxItem,
     Link,
     ModeSwitch,
     PageContents,
     type PageContentsItem,
     type SegTab,
     SegmentedTabs,
+    SplitButton,
     TabNav,
     type TabNavItem,
     UIProvider,
@@ -90,6 +92,7 @@ function NavReadout({ href }: { href: string }) {
 export function NavSection() {
     const [tab, setTab] = useState("build");
     const [mode, setMode] = useState("auto");
+    const [autoRun, setAutoRun] = useState(true);
 
     return (
         <>
@@ -190,6 +193,27 @@ export function NavSection() {
                         active: <span className="font-mono">{tab}</span>
                     </Note>
                 </Row>
+            </Spec>
+
+            <Spec
+                name="SplitButton"
+                note="The button runs the action; the joined chevron opens its settings."
+            >
+                <SplitButton
+                    menuLabel="Run options"
+                    onClick={() => undefined}
+                    menu={
+                        <DropdownMenuCheckboxItem
+                            checked={autoRun}
+                            onCheckedChange={(on) => setAutoRun(Boolean(on))}
+                        >
+                            Auto-run
+                        </DropdownMenuCheckboxItem>
+                    }
+                >
+                    <IconPlayerPlay />
+                    Run
+                </SplitButton>
             </Spec>
 
             <Spec

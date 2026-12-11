@@ -35,6 +35,7 @@ export * from "./row-actions";
 export * from "./scroll-area";
 export * from "./search-input";
 export * from "./search-list";
+export * from "./split-button";
 export * from "./search-menu";
 export * from "./select";
 export * from "./separator";
