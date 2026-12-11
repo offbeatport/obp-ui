@@ -1,5 +1,7 @@
+import { IconCode, IconWand } from "@tabler/icons-react";
 import {
     Link,
+    ModeSwitch,
     PageContents,
     type PageContentsItem,
     type SegTab,
@@ -19,6 +21,11 @@ const SETTINGS_TABS: TabNavItem[] = [
     { href: "/settings/guardrails", label: "Guardrails" },
     { href: "/settings/appearance", label: "Appearance" },
     { href: "/settings/account", label: "Account" },
+];
+
+const MODES = [
+    { value: "auto", label: "Auto", icon: <IconWand /> },
+    { value: "sql", label: "SQL", icon: <IconCode /> },
 ];
 
 const SEG_TABS: SegTab[] = [
@@ -82,6 +89,7 @@ function NavReadout({ href }: { href: string }) {
 
 export function NavSection() {
     const [tab, setTab] = useState("build");
+    const [mode, setMode] = useState("auto");
 
     return (
         <>
@@ -182,6 +190,20 @@ export function NavSection() {
                         active: <span className="font-mono">{tab}</span>
                     </Note>
                 </Row>
+            </Spec>
+
+            <Spec
+                name="ModeSwitch"
+                note="Fills its column; 38px track, the chosen mode a raised card segment. Arrow keys move between modes."
+            >
+                <div className="w-64">
+                    <ModeSwitch
+                        aria-label="Build rows with"
+                        options={MODES}
+                        value={mode}
+                        onValueChange={setMode}
+                    />
+                </div>
             </Spec>
         </>
     );

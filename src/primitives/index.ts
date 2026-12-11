@@ -28,6 +28,7 @@ export * from "./number-field";
 export * from "./optional-number-field";
 export * from "./pick-select";
 export * from "./popover";
+export * from "./mode-switch";
 export * from "./radio-cards";
 export * from "./radio-group";
 export * from "./row-actions";

@@ -29,21 +29,14 @@ export function SegmentedTabs({
     active,
     onSelect,
     size = "default",
-    fill = false,
 }: {
     tabs: SegTab[];
     active: string;
     onSelect: (key: string) => void;
     size?: "default" | "sm";
-    fill?: boolean;
 }) {
     return (
-        <div
-            className={cn(
-                "flex-nowrap items-center gap-0.5 rounded-none border border-border bg-tabs-background p-0.5",
-                fill ? "flex w-full" : "inline-flex",
-            )}
-        >
+        <div className="inline-flex flex-nowrap items-center gap-0.5 rounded-none border border-border bg-tabs-background p-0.5">
             {tabs.map((t) => {
                 const on = t.key === active;
                 return withTip(
@@ -57,7 +50,6 @@ export function SegmentedTabs({
                         className={cn(
                             "inline-flex items-center gap-1.5 whitespace-nowrap rounded-none border text-base font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
                             size === "sm" ? "h-7 px-2.5" : "h-7.5 px-3",
-                            fill && "flex-1 justify-center",
                             on
                                 ? "border-transparent bg-tabs-active text-accent-foreground"
                                 : "border-transparent text-muted-foreground hover:text-foreground",

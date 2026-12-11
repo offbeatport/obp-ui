@@ -449,8 +449,12 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      `SegmentedTabs` back to 32px (`TabNav`, `TabsList`) or 34px (`SegmentedTabs`) for a dense toolbar or
      a chart header. `TabbedSearchList` keeps its 40px row. A `SegmentedTabs` segment whose label needs
      explaining takes `tip`, a `Tooltip` on that segment alone, and one that a picture helps takes `icon`, a
-     16px Tabler icon before its label (give every segment one or none). `fill` spreads the segments evenly
-     across the parent's width, for a mode switch that heads a column.
+     16px Tabler icon before its label (give every segment one or none).
+   - **A mode switch is not a tab row.** `ModeSwitch` moves one editor between two or three ways of doing
+     the same job, such as building rows from picked columns or from SQL. It is a radio group that fills
+     its column: a 38px `secondary` track (`input-background` after dark) with 3px inset, and the chosen
+     mode a raised `card` segment with a `control-border` edge and its icon in `primary`. Its corners follow
+     the preset (`rounded-md` track, `rounded-sm` segment). Use `SegmentedTabs` to switch views of one thing.
    - **Status is coloured text in a 1px outline**, or a dot plus text - not a pastel pill. `-soft`
      fills are for callouts and selected rows. The dot is always `StatusDot`, never a hand-rolled
      `rounded-full` span, so one change restyles every product.
