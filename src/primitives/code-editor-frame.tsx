@@ -1,4 +1,4 @@
-import type { ReactNode, Ref } from "react";
+import type { Ref } from "react";
 
 import { cn } from "../lib/cn";
 
@@ -39,7 +39,8 @@ type CodeEditorProps = {
     "aria-labelledby"?: string;
     "aria-describedby"?: string;
     "aria-invalid"?: boolean;
-    actions?: ReactNode;
+    footer?: boolean;
+    onFormatError?: (error: string | null) => void;
     ref?: Ref<CodeEditorHandle>;
 };
 
@@ -48,8 +49,6 @@ const CONTENT_PADDING = "0.75rem";
 const EDITOR_LINES = { min: 3, max: 16 };
 
 const FOOTER_HEIGHT = "2rem";
-
-const TOOLBOX_HEIGHT = "3rem";
 
 function editorFrame(className?: string, fill = false) {
     return cn(
@@ -101,5 +100,4 @@ export {
     editorFrame,
     FOOTER_HEIGHT,
     linesHeight,
-    TOOLBOX_HEIGHT,
 };

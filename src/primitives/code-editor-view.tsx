@@ -36,14 +36,7 @@ import {
     placeholder as placeholderText,
     rectangularSelection,
 } from "@codemirror/view";
-import {
-    type ReactNode,
-    useCallback,
-    useEffect,
-    useImperativeHandle,
-    useRef,
-    useState,
-} from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import { kitSearchPanel } from "./code-editor-search";
 
 import { Button } from "./button";
@@ -64,13 +57,11 @@ import {
     type CodeEditorProps,
     EDITOR_LINES,
     FOOTER_HEIGHT,
-    TOOLBOX_HEIGHT,
     editorFrame,
 } from "./code-editor-frame";
 import { editorTheme, sizeTheme } from "./code-editor-theme";
 import { codeHighlighter } from "./code-highlight";
 import { Kbd } from "./kbd";
-import { Tooltip, TooltipContent, TooltipTrigger } from "./tooltip";
 
 type CodeEditorViewProps = CodeEditorProps & {
     slot: string;
@@ -298,41 +289,6 @@ function topLineReporter(read: () => ((line: number) => void) | undefined): Exte
     ];
 }
 
-function FormatButton({
-    running,
-    compact,
-    onFormat,
-}: {
-    running: boolean;
-    compact: boolean;
-    onFormat: () => void;
-}) {
-    const button = (
-        <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            disabled={running}
-            onMouseDown={(event) => event.preventDefault()}
-            onClick={onFormat}
-        >
-            Format
-            {!compact && <Kbd>{formatKeys()}</Kbd>}
-        </Button>
-    );
-    if (!compact) {
-        return button;
-    }
-    return (
-        <Tooltip>
-            <TooltipTrigger asChild>{button}</TooltipTrigger>
-            <TooltipContent>
-                Format <Kbd>{formatKeys()}</Kbd>
-            </TooltipContent>
-        </Tooltip>
-    );
-}
-
 function EditorFooter({
     error,
     running,
@@ -353,35 +309,17 @@ function EditorFooter({
             >
                 {error ? `Could not format: ${error}` : ""}
             </output>
-            <FormatButton running={running} compact={false} onFormat={onFormat} />
-        </div>
-    );
-}
-
-function EditorToolbox({
-    error,
-    running,
-    onFormat,
-    actions,
-}: {
-    error: string | null;
-    running: boolean;
-    onFormat: (() => void) | null;
-    actions: ReactNode;
-}) {
-    return (
-        <div
-            data-slot="editor-toolbox"
-            className="flex shrink-0 items-center gap-2 border-t border-border bg-background px-3 font-sans"
-            style={{ height: TOOLBOX_HEIGHT }}
-        >
-            <div className="flex min-w-0 flex-1 items-center gap-2">{actions}</div>
-            {error && (
-                <output title={error} className="max-w-48 truncate text-sm text-destructive">
-                    Could not format: {error}
-                </output>
-            )}
-            {onFormat && <FormatButton running={running} compact onFormat={onFormat} />}
+            <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                disabled={running}
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={onFormat}
+            >
+                Format
+                <Kbd>{formatKeys()}</Kbd>
+            </Button>
         </div>
     );
 }
@@ -414,7 +352,8 @@ function CodeEditorView(props: CodeEditorViewProps) {
         placeholder = "",
         starter = "",
         formatter,
-        actions,
+        footer: showFooter = true,
+        onFormatError,
         className,
         slot,
         language,
@@ -670,7 +609,12 @@ function CodeEditorView(props: CodeEditorViewProps) {
         forceLinting(current);
     }, [diagnosticsKey]);
 
-    const formats = Boolean(formatter) && !readOnly;
+    const footer = Boolean(formatter) && !readOnly && showFooter;
+    const reportFormat = useRef(onFormatError);
+    reportFormat.current = onFormatError;
+    useEffect(() => {
+        reportFormat.current?.(formatError);
+    }, [formatError]);
     return (
         <div
             data-slot={slot}
@@ -678,21 +622,12 @@ function CodeEditorView(props: CodeEditorViewProps) {
             className={editorFrame(className, fill)}
         >
             <div ref={host} className="flex min-h-0 flex-1 flex-col rounded-[inherit]" />
-            {actions ? (
-                <EditorToolbox
+            {footer && (
+                <EditorFooter
                     error={formatError}
                     running={formatting}
-                    onFormat={formats ? () => void format() : null}
-                    actions={actions}
+                    onFormat={() => void format()}
                 />
-            ) : (
-                formats && (
-                    <EditorFooter
-                        error={formatError}
-                        running={formatting}
-                        onFormat={() => void format()}
-                    />
-                )
             )}
         </div>
     );

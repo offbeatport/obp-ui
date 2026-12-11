@@ -42,7 +42,13 @@ const SqlEditorView = lazy(() =>
 function SqlEditor(props: SqlEditorProps) {
     return (
         <Suspense
-            fallback={<CodeEditorLoading slot="sql-editor" footer={!props.readOnly} {...props} />}
+            fallback={
+                <CodeEditorLoading
+                    slot="sql-editor"
+                    {...props}
+                    footer={!props.readOnly && props.footer !== false}
+                />
+            }
         >
             <SqlEditorView {...props} />
         </Suspense>
