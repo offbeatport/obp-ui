@@ -19,6 +19,8 @@ export function ConfirmDialog({
     description,
     confirmLabel,
     destructive,
+    blocked = null,
+    children,
     onConfirm,
 }: {
     trigger?: ReactNode;
@@ -28,6 +30,8 @@ export function ConfirmDialog({
     description: string;
     confirmLabel: string;
     destructive?: boolean;
+    blocked?: string | null;
+    children?: ReactNode;
     onConfirm: () => Promise<unknown> | unknown;
 }) {
     const [innerOpen, setInnerOpen] = useState(false);
@@ -47,12 +51,22 @@ export function ConfirmDialog({
                     <DialogTitle>{title}</DialogTitle>
                     <DialogDescription>{description}</DialogDescription>
                 </DialogHeader>
+                {children}
+                {blocked && (
+                    <p
+                        role="alert"
+                        className="rounded-lg border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm text-foreground"
+                    >
+                        {blocked}
+                    </p>
+                )}
                 <DialogFooter>
                     <DialogClose asChild>
                         <Button variant="outline">Cancel</Button>
                     </DialogClose>
                     <Button
                         variant={destructive ? "destructive" : "default"}
+                        disabled={blocked !== null}
                         loading={busy}
                         onClick={async () => {
                             setBusy(true);
