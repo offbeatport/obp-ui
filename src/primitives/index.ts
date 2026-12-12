@@ -4,6 +4,7 @@ export * from "./card";
 export * from "./checkbox";
 export * from "./checkbox-select";
 export * from "./chip-input";
+export * from "./tag-input";
 export * from "./code-block";
 export * from "./collapsible";
 export * from "./copy-button";

@@ -118,6 +118,7 @@ import { SettingsRowDemo } from "./settings-row-demo";
 import { CollapsibleDemo, SheetDemo } from "./sheet-demo";
 import { SqlEditorDemo } from "./sql-editor-demo";
 import { TabbedSearchListDemo } from "./tabbed-search-list-demo";
+import { TagInputDemo } from "./tag-input-demo";
 
 function ToastDemo() {
     const toast = useToast();
@@ -494,6 +495,7 @@ export function PrimitivesSection() {
             <NumberFieldDemo />
 
             <ChipInputDemo />
+            <TagInputDemo />
 
             <SliderDemo />
 
