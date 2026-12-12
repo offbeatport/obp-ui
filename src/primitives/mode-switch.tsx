@@ -32,7 +32,7 @@ function ModeSwitch({
             value={value}
             onValueChange={(next) => onValueChange(String(next))}
             className={cn(
-                "grid h-9.5 w-full auto-cols-fr grid-flow-col gap-0.75 rounded-md border border-border bg-secondary p-0.75 dark:bg-input-background",
+                "inline-grid h-10 auto-cols-fr grid-flow-col gap-1 rounded-lg border border-border bg-background p-1",
                 className,
             )}
         >
@@ -40,13 +40,10 @@ function ModeSwitch({
                 <RadioPrimitive.Root
                     key={option.value}
                     value={option.value}
-                    className="group/mode flex min-w-0 cursor-pointer items-center justify-center gap-1.75 rounded-sm border border-transparent text-base font-medium whitespace-nowrap text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring data-checked:cursor-default data-checked:border-control-border data-checked:bg-card data-checked:text-foreground"
+                    className="group/mode relative flex min-w-0 cursor-pointer items-center justify-center gap-2 rounded-md px-4 text-base font-semibold whitespace-nowrap text-muted-foreground outline-none transition-colors duration-100 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none data-checked:button-edge data-checked:cursor-default data-checked:bg-primary data-checked:text-primary-foreground data-checked:hover:bg-primary"
                 >
                     {option.icon && (
-                        <span
-                            aria-hidden="true"
-                            className="flex shrink-0 group-data-checked/mode:text-primary [&_svg]:size-4"
-                        >
+                        <span aria-hidden="true" className="flex shrink-0 [&_svg]:size-4">
                             {option.icon}
                         </span>
                     )}
