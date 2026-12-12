@@ -37,6 +37,8 @@
     --input-background: var(--card);
     --control-border: var(--input);
     --table-head: var(--secondary);
+    --raised: var(--card);
+    --raised-edge: var(--border);
     --nav-active: var(--accent);
     --tabs-background: var(--background);
     --tabs-active: var(--accent);
@@ -152,6 +154,8 @@
     --input-background: var(--card);
     --control-border: var(--input);
     --table-head: var(--secondary);
+    --raised: var(--secondary);
+    --raised-edge: transparent;
     --nav-active: var(--accent);
     --ring: var(--primary);
 
@@ -260,6 +264,8 @@
     --color-input-background: var(--input-background);
     --color-control-border: var(--control-border);
     --color-table-head: var(--table-head);
+    --color-raised: var(--raised);
+    --color-raised-edge: var(--raised-edge);
     --color-nav-active: var(--nav-active);
     --color-tabs-background: var(--tabs-background);
     --color-tabs-active: var(--tabs-active);

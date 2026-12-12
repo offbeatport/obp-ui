@@ -85,6 +85,8 @@ Binding on everything the root barrel exports: `src/styles/*` · `src/lib/*` · 
      to meet the floor, and do not change Cobalt dark's colours without the owner asking.
      `--table-head` fills a table's header row (default `--secondary`) and `--nav-active` the selected sidebar
      item (default `--accent`); Cobalt light sets both paler so the page reads lighter.
+     `--raised` fills a panel that floats above the page (the card in light, `--secondary` in dark, so it is
+     lighter than the page in both) and `--raised-edge` draws its edge (the border in light, none in dark).
      `--input-background` is the fill behind those controls. It defaults to `--card`, and a palette
      may set `inputBackground` to raise it; `--input` must still clear
      3:1 against the surface around the control.

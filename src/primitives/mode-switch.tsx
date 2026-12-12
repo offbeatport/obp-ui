@@ -23,7 +23,7 @@ const GROUP: Record<ModeSwitchVariant, string> = {
 const ITEM: Record<ModeSwitchVariant, string> = {
     segmented:
         "justify-center rounded-md px-4 hover:bg-secondary data-checked:button-edge data-checked:bg-primary data-checked:text-primary-foreground data-checked:hover:bg-primary",
-    folder: "rounded-t-xl px-4.5 focus-visible:ring-inset data-checked:bg-secondary data-checked:text-foreground",
+    folder: "-mb-px rounded-t-xl border border-b-0 border-transparent px-4.5 focus-visible:ring-inset data-checked:z-10 data-checked:border-raised-edge data-checked:bg-raised data-checked:text-foreground",
 };
 
 const ICON: Record<ModeSwitchVariant, string> = {
