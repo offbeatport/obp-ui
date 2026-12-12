@@ -117,6 +117,7 @@ import { SearchMenuDemo } from "./search-menu-demo";
 import { SettingsRowDemo } from "./settings-row-demo";
 import { CollapsibleDemo, SheetDemo } from "./sheet-demo";
 import { SqlEditorDemo } from "./sql-editor-demo";
+import { StepperDemo } from "./stepper-demo";
 import { TabbedSearchListDemo } from "./tabbed-search-list-demo";
 import { TagInputDemo } from "./tag-input-demo";
 
@@ -496,6 +497,7 @@ export function PrimitivesSection() {
 
             <ChipInputDemo />
             <TagInputDemo />
+            <StepperDemo />
 
             <SliderDemo />
 
