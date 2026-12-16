@@ -4,6 +4,14 @@ import { CodeBlock, codeLanguage } from "./primitives/code-block";
 
 const CODE_INLINE = "rounded-sm border border-border-soft bg-secondary px-1 font-mono text-sm";
 
+const LINK_SCHEMES = new Set(["http", "https", "mailto"]);
+
+function safeHref(raw: string): string | null {
+    const href = raw.replace(/\p{Cc}/gu, "");
+    const scheme = /^([a-z][a-z0-9+.-]*):/i.exec(href);
+    return !scheme || LINK_SCHEMES.has((scheme[1] ?? "").toLowerCase()) ? href : null;
+}
+
 function inline(text: string, kp: string): ReactNode[] {
     const out: ReactNode[] = [];
     const re =
@@ -29,11 +37,12 @@ function inline(text: string, kp: string): ReactNode[] {
             );
         } else if (t[0] === "[") {
             const lm = /^\[([^\]]+)\]\(([^)\s]+)\)$/.exec(t);
+            const href = lm ? safeHref(lm[2] ?? "") : null;
             out.push(
-                lm ? (
+                lm && href !== null ? (
                     <a
                         key={key}
-                        href={lm[2]}
+                        href={href}
                         target="_blank"
                         rel="noreferrer"
                         className="text-primary underline underline-offset-2"
