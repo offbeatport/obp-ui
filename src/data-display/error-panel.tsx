@@ -138,6 +138,7 @@ export type InlineErrorProps = {
     children: ReactNode;
     action?: ReactNode;
     details?: ErrorDetail[];
+    stacked?: boolean;
     className?: string;
 };
 
@@ -147,6 +148,7 @@ export function InlineError({
     children,
     action,
     details,
+    stacked = false,
     className,
 }: InlineErrorProps) {
     const shown = details && details.length > 0;
@@ -157,7 +159,12 @@ export function InlineError({
             data-tone={tone}
             className={cn("min-w-0", className)}
         >
-            <Collapsible className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <Collapsible
+                className={cn(
+                    "flex gap-x-3",
+                    stacked ? "flex-col items-start gap-y-1" : "flex-wrap items-center gap-y-2",
+                )}
+            >
                 <p
                     className={cn(
                         "flex min-h-7 min-w-0 items-start gap-2 py-0.5 text-base",
@@ -168,13 +175,13 @@ export function InlineError({
                     <span className="min-w-0 break-words">{children}</span>
                 </p>
                 {(action || shown) && (
-                    <div className="flex items-center gap-2">
+                    <div className={cn("flex items-center gap-2", stacked && "pl-6")}>
                         {action}
                         {shown && <DetailsTrigger />}
                     </div>
                 )}
                 {shown && (
-                    <CollapsibleContent className="basis-full pl-6">
+                    <CollapsibleContent className={cn("pl-6", !stacked && "basis-full")}>
                         <ErrorDetailsList details={details} className="max-w-xl" />
                     </CollapsibleContent>
                 )}
