@@ -70,9 +70,12 @@ export function ConfirmDialog({
                         loading={busy}
                         onClick={async () => {
                             setBusy(true);
-                            await onConfirm();
-                            setBusy(false);
-                            setOpen(false);
+                            try {
+                                await onConfirm();
+                                setOpen(false);
+                            } finally {
+                                setBusy(false);
+                            }
                         }}
                     >
                         {confirmLabel}
