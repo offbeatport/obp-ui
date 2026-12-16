@@ -69,6 +69,7 @@ type Shape = {
     stoppedStroke: number;
     comet: string;
     core: string;
+    heavy: boolean;
 };
 
 const FINE: Shape = {
@@ -85,6 +86,7 @@ const FINE: Shape = {
     stoppedStroke: 3,
     comet: "status-comet",
     core: "inset-[33%]",
+    heavy: false,
 };
 
 const HEAVY: Shape = {
@@ -101,6 +103,7 @@ const HEAVY: Shape = {
     stoppedStroke: 4,
     comet: "status-comet-heavy",
     core: "inset-[30%]",
+    heavy: true,
 };
 
 const SHAPE: Record<StatusDotSize, Shape> = {
@@ -244,11 +247,81 @@ function usePreviousState(state: StatusDotState): StatusDotState | null {
     return from;
 }
 
+function arcPair(radius: number, halfAngle: number) {
+    const angle = (halfAngle * Math.PI) / 180;
+    const dx = Number((radius * Math.cos(angle)).toFixed(2));
+    const dy = Number((radius * Math.sin(angle)).toFixed(2));
+    const right = Number((12 + dx).toFixed(2));
+    const left = Number((12 - dx).toFixed(2));
+    const top = Number((12 - dy).toFixed(2));
+    const bottom = Number((12 + dy).toFixed(2));
+    return [
+        `M ${right} ${top} A ${radius} ${radius} 0 0 1 ${right} ${bottom}`,
+        `M ${left} ${bottom} A ${radius} ${radius} 0 0 1 ${left} ${top}`,
+    ];
+}
+
+const BROADCAST_HEAVY = arcPair(8.2, 44);
+const BROADCAST_INNER = arcPair(6.8, 42);
+const BROADCAST_OUTER = arcPair(10.2, 46);
+const ARC = "fill-none stroke-[var(--tone)]";
+
+function Arcs({ paths, width, className }: { paths: string[]; width: number; className?: string }) {
+    return (
+        <>
+            {paths.map((path) => (
+                <path
+                    key={path}
+                    d={path}
+                    strokeWidth={width}
+                    strokeLinecap="round"
+                    className={cn(ARC, className)}
+                />
+            ))}
+        </>
+    );
+}
+
+function Broadcast({ shape, className }: { shape: Shape; className?: string }) {
+    if (shape.heavy) {
+        return (
+            <svg
+                viewBox="0 0 24 24"
+                className={cn(LAYER, className)}
+                aria-hidden="true"
+                data-broadcast="heavy"
+            >
+                <g className="[transform-box:fill-box] origin-center motion-reduce:hidden motion-safe:animate-[status-broadcast-wave_2.6s_ease-out_infinite]">
+                    <Arcs paths={BROADCAST_HEAVY} width={2.2} />
+                </g>
+                <Arcs paths={BROADCAST_HEAVY} width={2.8} className="opacity-90" />
+                <circle cx="12" cy="12" r={4} className="fill-[var(--tone)]" />
+            </svg>
+        );
+    }
+    return (
+        <svg
+            viewBox="0 0 24 24"
+            className={cn(LAYER, className)}
+            aria-hidden="true"
+            data-broadcast="fine"
+        >
+            <g className="[transform-box:fill-box] origin-center motion-reduce:opacity-45 motion-safe:animate-[status-broadcast-outer_2.6s_ease-out_infinite]">
+                <Arcs paths={BROADCAST_OUTER} width={2} />
+            </g>
+            <g className="motion-reduce:opacity-95 motion-safe:animate-[status-broadcast-inner_2.6s_ease-in-out_infinite]">
+                <Arcs paths={BROADCAST_INNER} width={2.2} />
+            </g>
+            <circle cx="12" cy="12" r={3.4} className="fill-[var(--tone)]" />
+        </svg>
+    );
+}
+
 function Comet({
     state,
     shape,
     className,
-}: { state: "working" | "live" | "paused"; shape: Shape; className?: string }) {
+}: { state: "working" | "paused"; shape: Shape; className?: string }) {
     const paint =
         state === "paused"
             ? "[--paint:color-mix(in_srgb,var(--tone)_45%,transparent)]"
@@ -261,11 +334,8 @@ function Comet({
                     shape.comet,
                     "absolute inset-0 rounded-full",
                     state === "paused" && "-rotate-60",
-                    state === "live" && "rotate-180",
                     state === "working" &&
                         "motion-safe:animate-[status-comet-spin_1.2s_linear_infinite]",
-                    state === "live" &&
-                        "motion-safe:animate-[status-comet-spin_3s_linear_infinite]",
                 )}
             />
             <span className={cn("absolute rounded-full bg-[var(--paint)]", shape.core)} />
@@ -306,7 +376,10 @@ function Glyph({
             </svg>
         );
     }
-    if (state === "working" || state === "live" || state === "paused") {
+    if (state === "live") {
+        return <Broadcast shape={shape} className={className} />;
+    }
+    if (state === "working" || state === "paused") {
         return <Comet state={state} shape={shape} className={className} />;
     }
     return (
