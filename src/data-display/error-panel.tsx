@@ -22,11 +22,43 @@ export function errorDetailsText(details: ErrorDetail[]): string {
     return details.map((detail) => `${detail.label}: ${detail.value}`).join("\n");
 }
 
+function DetailColumns({ details }: { details: ErrorDetail[] }) {
+    return (
+        <dl className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-4 py-1 text-sm">
+            {details.map((detail) => (
+                <Fragment key={detail.label}>
+                    <dt className="text-muted-foreground">{detail.label}</dt>
+                    <dd className="min-w-0 font-mono break-all text-foreground tabular-nums">
+                        {detail.value}
+                    </dd>
+                </Fragment>
+            ))}
+        </dl>
+    );
+}
+
+function DetailRows({ details }: { details: ErrorDetail[] }) {
+    return (
+        <dl className="flex min-w-0 flex-1 flex-col gap-2 py-1 text-sm">
+            {details.map((detail) => (
+                <div key={detail.label} className="min-w-0">
+                    <dt className="text-muted-foreground">{detail.label}</dt>
+                    <dd className="min-w-0 font-mono break-words text-foreground tabular-nums">
+                        {detail.value}
+                    </dd>
+                </div>
+            ))}
+        </dl>
+    );
+}
+
 export function ErrorDetailsList({
     details,
+    stacked = false,
     className,
 }: {
     details: ErrorDetail[];
+    stacked?: boolean;
     className?: string;
 }) {
     return (
@@ -37,24 +69,20 @@ export function ErrorDetailsList({
                 className,
             )}
         >
-            <dl className="grid min-w-0 flex-1 grid-cols-[auto_minmax(0,1fr)] gap-x-4 py-1 text-sm">
-                {details.map((detail) => (
-                    <Fragment key={detail.label}>
-                        <dt className="text-muted-foreground">{detail.label}</dt>
-                        <dd className="min-w-0 font-mono break-all text-foreground tabular-nums">
-                            {detail.value}
-                        </dd>
-                    </Fragment>
-                ))}
-            </dl>
+            {stacked ? <DetailRows details={details} /> : <DetailColumns details={details} />}
             <CopyButton text={errorDetailsText(details)} label="Copy details" variant="ghost" />
         </div>
     );
 }
 
-function DetailsTrigger() {
+function DetailsTrigger({ className }: { className?: string }) {
     return (
-        <CollapsibleTrigger className="h-7 text-sm font-normal text-muted-foreground hover:text-foreground">
+        <CollapsibleTrigger
+            className={cn(
+                "h-7 text-sm font-normal text-muted-foreground hover:text-foreground",
+                className,
+            )}
+        >
             Details
         </CollapsibleTrigger>
     );
@@ -175,16 +203,21 @@ export function InlineError({
                     <span className="min-w-0 break-words">{children}</span>
                 </p>
                 {(action || shown) && (
-                    <div className={cn("flex items-center gap-2", stacked && "pl-6")}>
+                    <div className="flex items-center gap-2">
                         {action}
-                        {shown && <DetailsTrigger />}
+                        {shown && <DetailsTrigger className={cn(stacked && "gap-2")} />}
                     </div>
                 )}
-                {shown && (
-                    <CollapsibleContent className={cn("pl-6", !stacked && "basis-full")}>
-                        <ErrorDetailsList details={details} className="max-w-xl" />
-                    </CollapsibleContent>
-                )}
+                {shown &&
+                    (stacked ? (
+                        <CollapsibleContent className="w-full">
+                            <ErrorDetailsList details={details} stacked />
+                        </CollapsibleContent>
+                    ) : (
+                        <CollapsibleContent className="basis-full pl-6">
+                            <ErrorDetailsList details={details} className="max-w-xl" />
+                        </CollapsibleContent>
+                    ))}
             </Collapsible>
         </div>
     );
